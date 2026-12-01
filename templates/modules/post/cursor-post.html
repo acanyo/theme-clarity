@@ -6,7 +6,7 @@
       rawFrom = ${#lists.isEmpty(param.from) ? null : param.from[0]},
       fromSource = ${rawFrom != null and #lists.contains({'category', 'tag', 'author', 'update'}, rawFrom) ? rawFrom : null},
       cursorSuffix = ${fromSource != null ? '?from=' + fromSource : ''},
-      hasCursorParams = ${#halo.matchVersion('>=0.0.0')}
+      hasCursorParams = ${#halo.matchVersion('>=2.28.0')}
     "
   >
     <!-- ===== Halo 2.28.0+：postFinder.cursor(postName, params) 支持自定义查询 ===== -->
