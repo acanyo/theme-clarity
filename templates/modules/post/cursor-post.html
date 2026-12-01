@@ -1,63 +1,131 @@
 <th:block th:fragment="cursor-post(post, theme, postFinder)">
+  <!-- 来源解析：取 ?from 首个值、经白名单归一，非法值走默认发布时间游标 -->
+  <!-- 新 API 能力探测：Halo 2.28.0 起 postFinder.cursor(name, params) 支持自定义查询参数 -->
   <th:block
     th:with="
-      fromCategory = ${param.from != null and #lists.contains(param.from, 'category')},
-      cursor = ${fromCategory ? postFinder.cursorByCategory(post.metadata.name) : postFinder.cursor(post.metadata.name)},
-      cursorSuffix = ${fromCategory ? '?from=category' : ''},
-      prevPost = ${(theme.config.post.cursor != null and theme.config.post.cursor) ? cursor.previous : cursor.next},
-      nextPost = ${(theme.config.post.cursor != null and theme.config.post.cursor) ? cursor.next : cursor.previous}
+      rawFrom = ${#lists.isEmpty(param.from) ? null : param.from[0]},
+      fromSource = ${rawFrom != null and #lists.contains({'category', 'tag', 'author', 'update'}, rawFrom) ? rawFrom : null},
+      cursorSuffix = ${fromSource != null ? '?from=' + fromSource : ''},
+      hasCursorParams = ${#halo.matchVersion('>=0.0.0')}
     "
   >
-    <div
-      th:if="${prevPost != null or nextPost != null}"
-      class="surround-post"
-      th:attr="data-prev-url=${prevPost != null ? prevPost.status.permalink + cursorSuffix : ''}, data-next-url=${nextPost != null ? nextPost.status.permalink + cursorSuffix : ''}"
+    <!-- ===== Halo 2.28.0+：postFinder.cursor(postName, params) 支持自定义查询 ===== -->
+    <th:block
+      th:if="${hasCursorParams and fromSource == 'category' and post.categories != null and !#lists.isEmpty(post.categories)}"
+      th:with="cursor = ${postFinder.cursor(post.metadata.name, {categoryName: post.categories[0].metadata.name})}"
     >
-      <a
-        th:if="${prevPost != null}"
-        th:href="${prevPost.status.permalink + cursorSuffix}"
-        th:data-article-key="${prevPost.status.permalink}"
-        class="surround-link"
-      >
-        <span class="icon-[solar--rewind-back-bold-duotone] rtl-flip"></span>
-        <div class="surround-text">
-          <strong
-            class="title text-creative"
-            th:text="${prevPost.spec.title}"
-            th:title="${prevPost.spec.title}"
-          ></strong>
-          <span class="date" th:text="${#temporals.format(prevPost.spec.publishTime, 'yyyy-MM-dd')}"></span>
-        </div>
-      </a>
-      <div th:unless="${prevPost != null}" class="surround-link no-link">
-        <span class="icon-[solar--document-add-bold-duotone]"></span>
-        <div class="surround-text">
-          <strong class="title">新故事即将发生</strong>
-        </div>
-      </div>
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
 
-      <a
-        th:if="${nextPost != null}"
-        th:href="${nextPost.status.permalink + cursorSuffix}"
-        th:data-article-key="${nextPost.status.permalink}"
-        class="surround-link align-end"
+    <th:block
+      th:if="${hasCursorParams and fromSource == 'tag' and post.tags != null and !#lists.isEmpty(post.tags)}"
+      th:with="cursor = ${postFinder.cursor(post.metadata.name, {tagName: post.tags[0].metadata.name})}"
+    >
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
+
+    <th:block
+      th:if="${hasCursorParams and fromSource == 'author' and post.owner != null}"
+      th:with="cursor = ${postFinder.cursor(post.metadata.name, {owner: post.owner.name})}"
+    >
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
+
+    <th:block
+      th:if="${hasCursorParams and fromSource == 'update'}"
+      th:with="cursor = ${postFinder.cursor(post.metadata.name, {sort: {'status.lastModifyTime,desc'}})}"
+    >
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
+
+    <!-- ===== Halo 2.28.0 以下：只有 category 有专用 cursorByCategory（2.25.0 引入），其余 from 类型无法精准查询，走默认发布时间游标 ===== -->
+    <th:block
+      th:if="${!hasCursorParams and fromSource == 'category' and post.categories != null and !#lists.isEmpty(post.categories)}"
+      th:with="cursor = ${postFinder.cursorByCategory(post.metadata.name)}"
+    >
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
+
+    <!-- ===== 默认上下文：按发布时间游标（fromSource == null，或旧版遇到 tag/author/update 等无专用游标 API 的来源） ===== -->
+    <th:block
+      th:if="${hasCursorParams ? (fromSource == null) : (fromSource == null or fromSource == 'tag' or fromSource == 'author' or fromSource == 'update')}"
+      th:with="cursor = ${postFinder.cursor(post.metadata.name)}"
+    >
+      <th:block
+        th:replace="~{modules/post/cursor-post :: surround(cursor=${cursor}, cursorSuffix=${cursorSuffix}, theme=${theme})}"
+      />
+    </th:block>
+  </th:block>
+
+  <!-- 共用渲染 -->
+  <th:block th:fragment="surround(cursor, cursorSuffix, theme)">
+    <th:block
+      th:with="
+        prevPost = ${(theme.config.post.cursor != null and theme.config.post.cursor) ? cursor.previous : cursor.next},
+        nextPost = ${(theme.config.post.cursor != null and theme.config.post.cursor) ? cursor.next : cursor.previous}
+      "
+    >
+      <div
+        th:if="${prevPost != null or nextPost != null}"
+        class="surround-post"
+        th:attr="data-prev-url=${prevPost != null ? prevPost.status.permalink + cursorSuffix : ''}, data-next-url=${nextPost != null ? nextPost.status.permalink + cursorSuffix : ''}"
       >
-        <span class="icon-[solar--rewind-forward-bold-duotone] rtl-flip"></span>
-        <div class="surround-text">
-          <strong
-            class="title text-creative"
-            th:text="${nextPost.spec.title}"
-            th:title="${nextPost.spec.title}"
-          ></strong>
-          <span class="date" th:text="${#temporals.format(nextPost.spec.publishTime, 'yyyy-MM-dd')}"></span>
+        <a
+          th:if="${prevPost != null}"
+          th:href="${prevPost.status.permalink + cursorSuffix}"
+          th:data-article-key="${prevPost.status.permalink}"
+          class="surround-link"
+        >
+          <span class="icon-[solar--rewind-back-bold-duotone] rtl-flip"></span>
+          <div class="surround-text">
+            <strong
+              class="title text-creative"
+              th:text="${prevPost.spec.title}"
+              th:title="${prevPost.spec.title}"
+            ></strong>
+            <span class="date" th:text="${#temporals.format(prevPost.spec.publishTime, 'yyyy-MM-dd')}"></span>
+          </div>
+        </a>
+        <div th:unless="${prevPost != null}" class="surround-link no-link">
+          <span class="icon-[solar--document-add-bold-duotone]"></span>
+          <div class="surround-text">
+            <strong class="title">新故事即将发生</strong>
+          </div>
         </div>
-      </a>
-      <div th:unless="${nextPost != null}" class="surround-link align-end no-link">
-        <span class="icon-[solar--reel-bold-duotone]"></span>
-        <div class="surround-text">
-          <strong class="title">已抵达博客尽头</strong>
+
+        <a
+          th:if="${nextPost != null}"
+          th:href="${nextPost.status.permalink + cursorSuffix}"
+          th:data-article-key="${nextPost.status.permalink}"
+          class="surround-link align-end"
+        >
+          <span class="icon-[solar--rewind-forward-bold-duotone] rtl-flip"></span>
+          <div class="surround-text">
+            <strong
+              class="title text-creative"
+              th:text="${nextPost.spec.title}"
+              th:title="${nextPost.spec.title}"
+            ></strong>
+            <span class="date" th:text="${#temporals.format(nextPost.spec.publishTime, 'yyyy-MM-dd')}"></span>
+          </div>
+        </a>
+        <div th:unless="${nextPost != null}" class="surround-link align-end no-link">
+          <span class="icon-[solar--reel-bold-duotone]"></span>
+          <div class="surround-text">
+            <strong class="title">已抵达博客尽头</strong>
+          </div>
         </div>
       </div>
-    </div>
+    </th:block>
   </th:block>
 </th:block>

@@ -6,12 +6,12 @@
   <th:block th:fragment="content">
     <th:block th:if="${theme.config.style.switch_tag_layout == false}">
       <th:block
-        th:replace="~{modules/archive-layout/old :: layout(title=${tag.spec.displayName}, posts=${posts}, thumbnail=${thumbnail}, icon='icon-[ph--hash-bold]', cover=${tag.spec.cover}, description=null, postCount=${tag.postCount}, caller='tag')}"
+        th:replace="~{modules/archive-layout/old :: layout(title=${tag.spec.displayName}, posts=${posts}, thumbnail=${thumbnail}, icon='icon-[ph--hash-bold]', cover=${tag.spec.cover}, description=null, postCount=${tag.postCount}, caller='tag', from='tag')}"
       />
     </th:block>
     <th:block th:if="${theme.config.style.switch_tag_layout == true}">
       <th:block
-        th:replace="~{modules/archive-layout/new :: layout(title=${tag.spec.displayName}, posts=${posts}, thumbnail=${thumbnail}, backUrl='/tags', backText='标签云', icon='icon-[ph--hash-bold]', emptyText='该标签下暂无文章')}"
+        th:replace="~{modules/archive-layout/new :: layout(title=${tag.spec.displayName}, posts=${posts}, thumbnail=${thumbnail}, backUrl='/tags', backText='标签云', icon='icon-[ph--hash-bold]', emptyText='该标签下暂无文章', from='tag')}"
       />
     </th:block>
   </th:block>

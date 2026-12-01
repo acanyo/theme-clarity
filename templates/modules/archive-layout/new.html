@@ -1,6 +1,6 @@
 <th:block
   th:fragment="layout(title, posts, thumbnail, backUrl, backText, icon, emptyText)"
-  th:with="fromCategory=${fromCategory ?: false}"
+  th:with="from=${from ?: ''}, linkSuffix=${!#strings.isEmpty(from) ? '?from=' + from : ''}"
 >
   <div class="archive proper-height">
     <header class="archive-simple-header">
@@ -22,7 +22,7 @@
       >
         <time th:text="${#temporals.format(post.spec.publishTime, 'MM/dd')}"></time>
         <a
-          th:href="${post.status.permalink + (fromCategory ? '?from=category' : '')}"
+          th:href="${post.status.permalink + linkSuffix}"
           th:data-article-key="${post.status.permalink}"
           class="article-link gradient-card"
         >

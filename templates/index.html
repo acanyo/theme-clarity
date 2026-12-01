@@ -54,7 +54,7 @@
       "
     >
       <th:block
-        th:replace="~{modules/post-list :: list(posts=${posts}, caller='index', showModified=${isUpdate}, fromUpdate=${isUpdate})}"
+        th:replace="~{modules/post-list :: list(posts=${posts}, caller='index', showModified=${isUpdate}, from=${isUpdate ? 'update' : ''})}"
       />
     </th:block>
   </th:block>

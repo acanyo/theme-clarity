@@ -257,7 +257,7 @@
           th:style="'--delay: ' + ${iterStat.index * 0.03} + 's'"
         >
           <time th:text="${#temporals.format(post.spec.publishTime, 'MM/dd')}"></time>
-          <a th:href="${post.status.permalink}" class="article-link gradient-card">
+          <a th:href="${post.status.permalink + '?from=author'}" class="article-link gradient-card">
             <span class="article-title" th:text="${post.spec.title}" th:title="${post.spec.title}"></span>
             <th:block th:if="${post.spec.pinned}" th:insert="~{modules/common/pinned-icon :: pinned-icon}" />
             <img
