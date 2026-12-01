@@ -1,7 +1,8 @@
 <div
   class="post-list"
   th:fragment="list(posts, caller)"
-  th:with="fromCategory=${fromCategory ?: false}, showModified=${showModified ?: false}, fromUpdate=${fromUpdate ?: false}"
+  th:with="from=${from ?: ''}, showModified=${showModified ?: false},
+           linkSuffix=${!#strings.isEmpty(from) ? '?from=' + from : ''}"
 >
   <th:block th:replace="~{modules/order-toggle :: toolbar}" />
 
@@ -12,7 +13,7 @@
         th:data-article-key="${post.status.permalink}"
         th:style="'--delay: ' + ${iterStat.index * 0.05} + 's'"
       >
-        <a th:href="${post.status.permalink + (fromCategory ? '?from=category' : (fromUpdate ? '?from=update' : ''))}">
+        <a th:href="${post.status.permalink + linkSuffix}">
           <img
             th:if="${not #strings.isEmpty(post.spec.cover)}"
             th:src="${post.spec.cover}"
@@ -34,7 +35,7 @@
         <div class="article-body">
           <h2 class="article-title text-creative">
             <a
-              th:href="${post.status.permalink + (fromCategory ? '?from=category' : (fromUpdate ? '?from=update' : ''))}"
+              th:href="${post.status.permalink + linkSuffix}"
               th:text="${post.spec.title}"
               th:title="${post.spec.title}"
             ></a>
