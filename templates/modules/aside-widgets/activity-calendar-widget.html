@@ -1,3 +1,8 @@
+<!--
+  活跃日历：Halo 2.28 起 commentFinder.list(ref, page, size) 默认排序改为置顶优先（halo-dev/halo#10432），
+  2.28+ 改用 list(params) 重载（halo-dev/halo#10502）显式按创建时间倒序，避免置顶评论挤占“最近活跃”窗口；
+  旧版本回退到旧签名
+-->
 <section
   th:fragment="activity-calendar-widget"
   class="widget"
@@ -6,7 +11,7 @@
     activityLimit=${item.activity_limit ?: 240},
     postItems=${postFinder.list(1, activityLimit).items},
     momentItems=${pluginFinder.available('PluginMoments') ? momentFinder.list(1, activityLimit).items : {}},
-    commentItems=${commentFinder.list(null, 1, activityLimit).items}
+    commentItems=${(#halo.matchVersion('>=2.28.0') ? commentFinder.list({size: activityLimit, sort: {'spec.creationTime,desc'}}) : commentFinder.list(null, 1, activityLimit)).items}
   "
 >
   <hgroup class="widget-title">

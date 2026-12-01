@@ -20,7 +20,14 @@
   <div class="widget-body widget-card recent-comments-widget">
     <!-- Halo 原生评论 -->
     <th:block th:if="${commentProvider == 'halo'}">
-      <th:block th:with="comments = ${commentFinder.list(null, 1, commentsCount)}">
+      <!--
+        Halo 2.28 起 commentFinder.list(ref, page, size) 默认排序改为置顶优先（halo-dev/halo#10432），
+        全站“最新评论”会被各文章的置顶评论占据；2.28+ 改用 list(params) 重载（halo-dev/halo#10502）
+        显式按创建时间倒序，旧版本回退到旧签名
+      -->
+      <th:block
+        th:with="comments = ${#halo.matchVersion('>=2.28.0') ? commentFinder.list({size: commentsCount, sort: {'spec.creationTime,desc'}}) : commentFinder.list(null, 1, commentsCount)}"
+      >
         <ul
           class="recent-comments-list"
           th:if="${not #lists.isEmpty(comments.items)}"
