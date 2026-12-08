@@ -26,6 +26,7 @@ export async function initFancybox() {
     ".moment-media img",
     ".moment-text img",
     ".comment-content img",
+    ".comments-wall__rendered img",
     ".link-info img",
     ".gallery-item img",
     ".shop-product-gallery img[data-zoomable]",
@@ -45,6 +46,9 @@ export async function initFancybox() {
   });
 
   allImages.forEach((img) => {
+    // 多次初始化时跳过已绑定的图片，避免重复注册 click 导致灯箱被打开两次
+    if (img.dataset.fancyboxBound === "1") return;
+    img.dataset.fancyboxBound = "1";
     img.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();

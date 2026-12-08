@@ -68,6 +68,19 @@
   ></script>
 </th:block>
 
+<th:block th:fragment="page-comments-head">
+  <link
+    rel="stylesheet"
+    data-swup-conditional="page-comments"
+    th:href="@{/assets/dist/page-comments.css?v={version}(version=${theme.spec.version})}"
+  />
+  <script
+    type="module"
+    data-swup-conditional="page-comments"
+    th:src="@{/assets/dist/page-comments.js?v={version}(version=${theme.spec.version})}"
+  ></script>
+</th:block>
+
 <th:block th:fragment="bangumis-head">
   <link
     rel="stylesheet"

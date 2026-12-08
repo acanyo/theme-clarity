@@ -1,0 +1,427 @@
+<!doctype html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  th:replace="~{modules/layout :: html(content = ~{::content}, showAside = false, pageTitle = ${!#strings.isEmpty(singlePage.spec.title) ? singlePage.spec.title : '评论墙'}, head = ~{::head})}"
+>
+  <th:block th:fragment="head">
+    <th:block th:replace="~{modules/head :: page-comments-head}" />
+  </th:block>
+  <th:block
+    th:fragment="content"
+    th:with="
+      pageSize=10,
+      replySize=5,
+      commentProvider=${theme.config.comment?.provider ?: 'halo'},
+      permalink=${#strings.isEmpty(singlePage.status?.permalink) ? '/' : singlePage.status.permalink},
+      rawPage=${#lists.isEmpty(param.page) or !param.page[0].matches('[0-9]+') or #strings.length(param.page[0]) gt 9 ? 1 : #conversions.convert(param.page[0], 'java.lang.Integer')},
+      pageNo=${rawPage lt 1 ? 1 : rawPage},
+      commentsWall=${commentFinder.list(null, pageNo, pageSize)},
+      avatarMirrorRaw=${theme.config?.comment?.avatar_mirror == 'custom' ? theme.config?.comment?.avatar_mirror_custom : theme.config?.comment?.avatar_mirror},
+      avatarMirror=${#strings.isEmpty(avatarMirrorRaw) ? 'https://cravatar.cn/avatar' : (#strings.endsWith(avatarMirrorRaw, '/') ? #strings.substring(avatarMirrorRaw, 0, #strings.length(avatarMirrorRaw) - 1) : avatarMirrorRaw)}"
+  >
+    <!--/* 评论墙：全站公开评论列表，数据来自 commentFinder.list(null, pageNo, pageSize) */-->
+    <div class="comments-wall" th:attr="data-comment-config=@{/apis/api.commentwidget.halo.run/v1alpha1/config}">
+      <div class="page-header">
+        <div class="page-title">
+          <span class="icon-[ph--chat-circle-text-bold]"></span>
+          <h1
+            class="text-creative"
+            th:text="${!#strings.isEmpty(singlePage.spec.title) ? singlePage.spec.title : '评论墙'}"
+          >
+            评论墙
+          </h1>
+        </div>
+        <div class="page-actions">
+          <span class="page-count" th:if="${commentsWall.total != null and commentsWall.total gt 0}">
+            共 <strong th:text="${commentsWall.total}">0</strong> 条评论
+          </span>
+        </div>
+      </div>
+
+      <!--/* 仅 Halo 原生评论可通过 Finder 读取；Twikoo 等第三方评论无法在此汇总 */-->
+      <th:block th:if="${commentProvider != 'halo'}">
+        <div class="comments-wall__empty">
+          <span class="icon-[ph--plug-bold]"></span>
+          <p>评论墙需要 Halo 原生评论</p>
+          <span class="comments-wall__empty-hint">请在主题设置中将「评论系统」切换为 Halo 原生评论后使用</span>
+        </div>
+      </th:block>
+
+      <th:block th:if="${commentProvider == 'halo'}">
+        <ul class="comments-wall__list" th:if="${not #lists.isEmpty(commentsWall.items)}">
+          <li
+            class="comments-wall__item"
+            th:each="comment : ${commentsWall.items}"
+            th:with="emailHash=${comment.spec.owner?.annotations['email-hash']},
+              authorName=${!#strings.isEmpty(comment.owner?.displayName) ? comment.owner.displayName : (!#strings.isEmpty(comment.spec.owner?.displayName) ? comment.spec.owner.displayName : '匿名')},
+              website=${comment.spec.owner != null and comment.spec.owner.annotations != null ? comment.spec.owner.annotations['website'] : null},
+              hasWebsite=${website != null and (#strings.startsWith(website, 'http://') or #strings.startsWith(website, 'https://'))},
+              ipLocation=${comment.metadata.annotations != null ? comment.metadata.annotations['commentwidget.halo.run/ip-location'] : null},
+              userAgent=${comment.spec.userAgent},
+              upvote=${comment.stats != null and comment.stats.upvote != null ? comment.stats.upvote : 0},
+              replyCount=${comment.status?.replyCount ?: 0},
+              subjectRef=${comment.spec.subjectRef},
+              isPostSubject=${subjectRef != null and subjectRef.group == 'content.halo.run' and subjectRef.kind == 'Post'},
+              isPageSubject=${subjectRef != null and subjectRef.group == 'content.halo.run' and subjectRef.kind == 'SinglePage'},
+              isMomentSubject=${subjectRef != null and subjectRef.kind == 'Moment'},
+              isPhotoSubject=${subjectRef != null and subjectRef.kind == 'Photo'},
+              isPluginSubject=${subjectRef != null and subjectRef.group == 'plugin.halo.run' and subjectRef.kind == 'Plugin' and subjectRef.name == 'PluginLinks'},
+              subjectPost=${isPostSubject ? postFinder.getByName(subjectRef.name) : null},
+              subjectPage=${isPageSubject ? singlePageFinder.getByName(subjectRef.name) : null},
+              sourceTitle=${isPostSubject ? subjectPost?.spec?.title : (isPageSubject ? subjectPage?.spec?.title : (isMomentSubject ? '瞬间' : (isPhotoSubject ? '照片' : (isPluginSubject ? '链接页面' : '未知'))))},
+              sourceUrl=${isPostSubject ? subjectPost?.status?.permalink : (isPageSubject ? subjectPage?.status?.permalink : (isMomentSubject ? '/moments/' + subjectRef.name : (isPhotoSubject ? '/photos/' + subjectRef.name : (isPluginSubject ? '/links' : null))))},
+              commentAnchor=${theme.config.comment?.halo_component == 'next' ? '#comment-next-comment-' + comment.metadata.name : '#comment'},
+              sourceLink=${!#strings.isEmpty(sourceUrl) ? sourceUrl + commentAnchor : null},
+              hasSourceLink=${!#strings.isEmpty(sourceLink)}"
+          >
+            <div class="comments-wall__header">
+              <img
+                th:if="${comment.owner != null and !#strings.isEmpty(comment.owner.avatar)}"
+                class="comments-wall__avatar"
+                th:src="${comment.owner.avatar}"
+                th:alt="${authorName}"
+                width="40"
+                height="40"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+              <img
+                th:if="${(comment.owner == null or #strings.isEmpty(comment.owner.avatar)) and !#strings.isEmpty(emailHash)}"
+                class="comments-wall__avatar"
+                th:src="|${avatarMirror}/${emailHash}?s=80&amp;d=identicon|"
+                th:alt="${authorName}"
+                width="40"
+                height="40"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+              <span
+                th:if="${(comment.owner == null or #strings.isEmpty(comment.owner.avatar)) and #strings.isEmpty(emailHash)}"
+                class="comments-wall__avatar comments-wall__avatar--fallback"
+                th:text="${#strings.substring(authorName, 0, 1)}"
+                >匿</span
+              >
+              <div class="comments-wall__author">
+                <div class="comments-wall__author-row">
+                  <a
+                    th:if="${hasWebsite}"
+                    class="comments-wall__name comments-wall__name--link"
+                    th:href="${website}"
+                    th:text="${authorName}"
+                    target="_blank"
+                    rel="noopener noreferrer nofollow ugc"
+                    >评论者</a
+                  >
+                  <span th:unless="${hasWebsite}" class="comments-wall__name" th:text="${authorName}">评论者</span>
+                  <span
+                    th:if="${comment.spec.top}"
+                    class="comments-wall__badge comments-wall__badge--pinned"
+                    title="置顶"
+                  >
+                    <span class="icon-[ph--push-pin-bold]"></span>
+                    <span>置顶</span>
+                  </span>
+                  <time
+                    class="comments-wall__time"
+                    th:datetime="${comment.metadata.creationTimestamp}"
+                    th:text="${#temporals.format(comment.metadata.creationTimestamp, 'yyyy-MM-dd HH:mm')}"
+                    >时间</time
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="comments-wall__meta">
+              <span
+                class="comments-wall__chip comments-wall__chip--upvote"
+                th:title="|${upvote} 人点赞|"
+                th:aria-label="|${upvote} 人点赞|"
+              >
+                <span class="icon-[ph--heart-bold]"></span>
+                <span th:text="${upvote}">0</span>
+              </span>
+              <span
+                th:if="${!#strings.isEmpty(ipLocation)}"
+                class="comments-wall__chip comments-wall__ip"
+                data-plugin-setting="ipLocation"
+                hidden
+              >
+                <span>IP 属地</span>
+                <span th:text="${ipLocation}">未知</span>
+              </span>
+              <span
+                th:if="${!#strings.isEmpty(userAgent)}"
+                class="comments-wall__chip comments-wall__device"
+                data-plugin-setting="device"
+                th:attr="data-ua=${userAgent}"
+                hidden
+              >
+                <span class="comments-wall__device-text"></span>
+              </span>
+            </div>
+
+            <!--/* 评论正文：原始 HTML 先存放于隐藏节点，由页面脚本白名单清洗后注入渲染容器 */-->
+            <div class="comments-wall__content">
+              <span hidden class="comments-wall__raw" th:text="${comment.spec.content}"></span>
+              <div class="comments-wall__rendered"></div>
+            </div>
+
+            <!--/* 评论来源：链接到评论所在的内容页（Halo 2.27+ 的评论定位锚点差异由 halo_component 判断） */-->
+            <div class="comments-wall__source">
+              <span class="comments-wall__source-label">评论在</span>
+              <a
+                th:if="${hasSourceLink}"
+                class="comments-wall__source-link"
+                th:href="${sourceLink}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span
+                  class="comments-wall__source-title"
+                  th:text="${!#strings.isEmpty(sourceTitle) ? sourceTitle : '未知'}"
+                  >未知</span
+                >
+              </a>
+              <span
+                th:unless="${hasSourceLink}"
+                class="comments-wall__source-title comments-wall__source-title--plain"
+                th:text="${!#strings.isEmpty(sourceTitle) ? sourceTitle : '未知'}"
+                >未知</span
+              >
+            </div>
+
+            <!--/* 回复：仅取前 replySize 条，更多引导到评论详情 */-->
+            <th:block
+              th:if="${replyCount gt 0}"
+              th:with="repliesPage=${commentFinder.listReply(comment.metadata.name, 1, replySize)},
+                repliesTotal=${repliesPage.total},
+                parentAuthorName=${authorName}"
+            >
+              <ul class="comments-wall__replies" th:if="${not #lists.isEmpty(repliesPage.items)}">
+                <li
+                  class="comments-wall__reply"
+                  th:each="reply : ${repliesPage.items}"
+                  th:with="emailHash=${reply.spec.owner?.annotations['email-hash']},
+                    authorName=${!#strings.isEmpty(reply.owner?.displayName) ? reply.owner.displayName : (!#strings.isEmpty(reply.spec.owner?.displayName) ? reply.spec.owner.displayName : '匿名')},
+                    website=${reply.spec.owner != null and reply.spec.owner.annotations != null ? reply.spec.owner.annotations['website'] : null},
+                    hasWebsite=${website != null and (#strings.startsWith(website, 'http://') or #strings.startsWith(website, 'https://'))},
+                    ipLocation=${reply.metadata.annotations != null ? reply.metadata.annotations['commentwidget.halo.run/ip-location'] : null},
+                    userAgent=${reply.spec.userAgent},
+                    upvote=${reply.stats != null and reply.stats.upvote != null ? reply.stats.upvote : 0}"
+                >
+                  <img
+                    th:if="${reply.owner != null and !#strings.isEmpty(reply.owner.avatar)}"
+                    class="comments-wall__avatar comments-wall__avatar--reply"
+                    th:src="${reply.owner.avatar}"
+                    th:alt="${authorName}"
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <img
+                    th:if="${(reply.owner == null or #strings.isEmpty(reply.owner.avatar)) and !#strings.isEmpty(emailHash)}"
+                    class="comments-wall__avatar comments-wall__avatar--reply"
+                    th:src="|${avatarMirror}/${emailHash}?s=56&amp;d=identicon|"
+                    th:alt="${authorName}"
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                  />
+                  <span
+                    th:if="${(reply.owner == null or #strings.isEmpty(reply.owner.avatar)) and #strings.isEmpty(emailHash)}"
+                    class="comments-wall__avatar comments-wall__avatar--reply comments-wall__avatar--fallback"
+                    th:text="${#strings.substring(authorName, 0, 1)}"
+                    >匿</span
+                  >
+                  <div class="comments-wall__reply-body">
+                    <div class="comments-wall__reply-header">
+                      <a
+                        th:if="${hasWebsite}"
+                        class="comments-wall__reply-name comments-wall__reply-name--link"
+                        th:href="${website}"
+                        th:text="${authorName}"
+                        target="_blank"
+                        rel="noopener noreferrer nofollow ugc"
+                        >回复者</a
+                      >
+                      <span th:unless="${hasWebsite}" class="comments-wall__reply-name" th:text="${authorName}"
+                        >回复者</span
+                      >
+                      <span
+                        class="comments-wall__reply-quote"
+                        th:if="${#strings.isEmpty(reply.spec.quoteReply)}"
+                        th:text="|回复 ${parentAuthorName}|"
+                        >回复 主评论作者</span
+                      >
+                      <th:block th:each="quotedReply : ${repliesPage.items}">
+                        <span
+                          class="comments-wall__reply-quote"
+                          th:if="${!#strings.isEmpty(reply.spec.quoteReply) and quotedReply.metadata.name == reply.spec.quoteReply}"
+                          th:text="|回复 ${!#strings.isEmpty(quotedReply.owner?.displayName) ? quotedReply.owner.displayName : (!#strings.isEmpty(quotedReply.spec.owner?.displayName) ? quotedReply.spec.owner.displayName : '匿名')}|"
+                          >回复 被引用回复的作者</span
+                        >
+                      </th:block>
+                      <time
+                        class="comments-wall__time"
+                        th:datetime="${reply.metadata.creationTimestamp}"
+                        th:text="${#temporals.format(reply.metadata.creationTimestamp, 'MM-dd HH:mm')}"
+                        >时间</time
+                      >
+                    </div>
+                    <div class="comments-wall__meta">
+                      <span
+                        class="comments-wall__chip comments-wall__chip--upvote"
+                        th:title="|${upvote} 人点赞|"
+                        th:aria-label="|${upvote} 人点赞|"
+                      >
+                        <span class="icon-[ph--heart-bold]"></span>
+                        <span th:text="${upvote}">0</span>
+                      </span>
+                      <span
+                        th:if="${!#strings.isEmpty(ipLocation)}"
+                        class="comments-wall__chip comments-wall__ip"
+                        data-plugin-setting="ipLocation"
+                        hidden
+                      >
+                        <span>IP 属地</span>
+                        <span th:text="${ipLocation}">未知</span>
+                      </span>
+                      <span
+                        th:if="${!#strings.isEmpty(userAgent)}"
+                        class="comments-wall__chip comments-wall__device"
+                        data-plugin-setting="device"
+                        th:attr="data-ua=${userAgent}"
+                        hidden
+                      >
+                        <span class="comments-wall__device-text"></span>
+                      </span>
+                    </div>
+                    <div class="comments-wall__content comments-wall__content--reply">
+                      <span hidden class="comments-wall__raw" th:text="${reply.spec.content}"></span>
+                      <div class="comments-wall__rendered"></div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+              <a
+                class="comments-wall__more"
+                th:if="${repliesTotal gt #lists.size(repliesPage.items) and !#strings.isEmpty(sourceUrl)}"
+                th:href="${sourceUrl + commentAnchor}"
+                th:text="|查看全部 ${repliesTotal} 条回复|"
+                >查看全部 N 条回复</a
+              >
+            </th:block>
+          </li>
+        </ul>
+
+        <div class="comments-wall__empty" th:if="${#lists.isEmpty(commentsWall.items)}">
+          <span class="icon-[ph--chat-circle-dots-bold]"></span>
+          <p>还没有评论，快去占个沙发～</p>
+        </div>
+
+        <!--/* 查询参数分页（?page=N），第 1 页保持规范化 URL */-->
+        <th:block
+          th:with="
+            pageTotal=${commentsWall.totalPages},
+            pageCurrent=${commentsWall.page},
+            sideCount=${theme.config.custom.page_side_count != null ? T(java.lang.Integer).parseInt(theme.config.custom.page_side_count) : 5},
+            showFirstPage=${pageCurrent - sideCount gt 1},
+            showStartEllipsis=${pageCurrent - sideCount gt 2},
+            showLastPage=${pageCurrent + sideCount lt pageTotal},
+            showEndEllipsis=${pageCurrent + sideCount lt pageTotal - 1},
+            prevUrl=${commentsWall.hasPrevious ? (pageCurrent == 2 ? permalink : permalink + '?page=' + (pageCurrent - 1)) : ''},
+            nextUrl=${commentsWall.hasNext ? permalink + '?page=' + (pageCurrent + 1) : ''}"
+        >
+          <nav
+            class="pagination-wrapper sticky-pagination"
+            th:if="${pageTotal gt 1}"
+            th:aria-label="|第${pageCurrent}页，共${pageTotal}页|"
+            th:attr="data-prev-url=${prevUrl}, data-next-url=${nextUrl}, data-current-page=${pageCurrent}, data-total-pages=${pageTotal}, data-page-count=${sideCount * 2 + 1}"
+          >
+            <a
+              th:if="${commentsWall.hasPrevious}"
+              th:href="${prevUrl}"
+              class="button pagination-button rtl-flip"
+              aria-label="上一页"
+            >
+              <span class="icon-[ph--arrow-fat-left-duotone]"></span>
+            </a>
+            <button
+              th:unless="${commentsWall.hasPrevious}"
+              class="button pagination-button rtl-flip"
+              type="button"
+              aria-label="上一页"
+              disabled
+            >
+              <span class="icon-[ph--arrow-fat-left-duotone]"></span>
+            </button>
+
+            <a th:if="${showFirstPage}" class="pagination-num" th:href="${permalink}" data-page="1" aria-label="第1页"
+              >1</a
+            >
+            <button th:if="${showStartEllipsis}" class="pagination-num pagination-ellipsis" type="button" disabled>
+              …
+            </button>
+
+            <th:block th:each="i : ${#numbers.sequence(1, sideCount * 2 + 1)}">
+              <th:block th:with="pageOffset=${i - sideCount - 1}, targetPage=${pageCurrent + pageOffset}">
+                <th:block
+                  th:if="${targetPage >= 1 && targetPage <= pageTotal && !(showFirstPage && targetPage <= 1) && !(showLastPage && targetPage >= pageTotal)}"
+                >
+                  <span
+                    th:if="${targetPage == pageCurrent}"
+                    class="pagination-num active"
+                    aria-current="page"
+                    th:text="${targetPage}"
+                    >1</span
+                  >
+                  <a
+                    th:unless="${targetPage == pageCurrent}"
+                    class="pagination-num"
+                    th:href="${targetPage == 1 ? permalink : permalink + '?page=' + targetPage}"
+                    th:attr="data-page=${targetPage}, aria-label=|第${targetPage}页|"
+                    th:text="${targetPage}"
+                    >2</a
+                  >
+                </th:block>
+              </th:block>
+            </th:block>
+
+            <button th:if="${showEndEllipsis}" class="pagination-num pagination-ellipsis" type="button" disabled>
+              …
+            </button>
+            <a
+              th:if="${showLastPage}"
+              class="pagination-num"
+              th:href="${permalink + '?page=' + pageTotal}"
+              th:attr="data-page=${pageTotal}, aria-label=|第${pageTotal}页|"
+              th:text="${pageTotal}"
+              >9</a
+            >
+
+            <a
+              th:if="${commentsWall.hasNext}"
+              th:href="${nextUrl}"
+              class="button pagination-button rtl-flip"
+              aria-label="下一页"
+            >
+              <span class="icon-[ph--arrow-fat-right-duotone]"></span>
+            </a>
+            <button
+              th:unless="${commentsWall.hasNext}"
+              class="button pagination-button rtl-flip"
+              type="button"
+              aria-label="下一页"
+              disabled
+            >
+              <span class="icon-[ph--arrow-fat-right-duotone]"></span>
+            </button>
+          </nav>
+          <div th:if="${pageTotal gt 1}" class="pagination-anchor" aria-hidden="true"></div>
+        </th:block>
+      </th:block>
+    </div>
+  </th:block>
+</html>

@@ -1,0 +1,520 @@
+// ========================================
+// 评论墙页面样式 (Comments Wall)
+// 对应自定义页面模板 templates/page_comments.html
+// ========================================
+
+.comments-wall {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 2rem;
+
+  // ── 列表与卡片 ──
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  &__item {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.1rem 1.2rem;
+    background: var(--ld-bg-card);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.1em 0.2em var(--ld-shadow);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5em 1em var(--ld-shadow);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+
+  // ── 头部：头像 / 昵称 / 置顶 / 时间 ──
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  &__avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--c-bg-soft);
+
+    &--reply {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    &--fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--c-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      user-select: none;
+    }
+  }
+
+  &__author {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__author-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+    padding: 0.05rem 0.45rem;
+    border-radius: 2em;
+    font-size: 0.7rem;
+    line-height: 1.6;
+    white-space: nowrap;
+
+    &--pinned {
+      background: var(--c-primary-soft);
+      color: var(--c-primary);
+    }
+  }
+
+  &__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c-text);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--link {
+      text-decoration: none;
+      max-width: 100%;
+      transition: color 0.2s;
+
+      &:hover {
+        color: var(--c-primary);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  // ── 元信息：点赞 / IP 属地 / 设备 ──
+  &__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 2em;
+    background: var(--c-bg-soft);
+    color: var(--c-text-3);
+    font-size: 0.72rem;
+    line-height: 1.6;
+    white-space: nowrap;
+
+    // display 会覆盖 [hidden] 的默认样式，需显式还原
+    &[hidden] {
+      display: none;
+    }
+
+    &--upvote {
+      font-variant-numeric: tabular-nums;
+
+      [class^="icon-"] {
+        color: var(--c-primary);
+        font-size: 0.9em;
+      }
+    }
+  }
+
+  &__time {
+    font-size: 0.75rem;
+    color: var(--c-text-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ── 正文：脚本清洗后注入 ──
+  &__content {
+    min-width: 0;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--c-text-1);
+    word-break: break-word;
+  }
+
+  &__rendered {
+    display: grid;
+    gap: 0.4rem;
+
+    // 首尾元素不保留外边距，避免与卡片 padding 叠加
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-inline-start: 1.2em;
+      list-style: revert;
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    blockquote {
+      margin: 0;
+      padding: 0.5rem 0.9rem;
+      border-inline-start: 3px solid var(--c-primary);
+      border-radius: 0 0.35rem 0.35rem 0;
+      background: var(--c-primary-soft);
+      color: var(--c-text-2);
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.8rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--c-bg-2);
+      color: var(--c-text-1);
+      overflow-x: auto;
+      font-family: var(--font-monospace, monospace);
+      font-size: 0.875em;
+      line-height: 1.7;
+
+      code {
+        padding: 0;
+        background: transparent;
+        font-size: inherit;
+      }
+    }
+
+    code {
+      padding: 0.1em 0.35em;
+      border-radius: 0.25rem;
+      background: var(--c-bg-soft);
+      font-family: var(--font-monospace, monospace);
+      font-size: 0.9em;
+    }
+
+    img {
+      display: block;
+      max-width: min(24rem, 100%);
+      height: auto;
+      border-radius: 0.5rem;
+      justify-self: start;
+    }
+
+    video,
+    audio {
+      display: block;
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 0.5rem;
+      justify-self: start;
+    }
+
+    a {
+      color: var(--c-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:hover {
+        filter: brightness(1.1);
+      }
+    }
+
+    table {
+      border-collapse: collapse;
+      font-size: 0.9em;
+      justify-self: start;
+
+      th,
+      td {
+        padding: 0.3rem 0.55rem;
+        border: 1px solid var(--c-border);
+      }
+    }
+
+    hr {
+      margin: 0.3rem 0;
+      border: none;
+      border-top: 1px solid var(--c-border);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      margin: 0;
+      font-size: 1em;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    h1 {
+      font-size: 1.35em;
+    }
+
+    h2 {
+      font-size: 1.2em;
+    }
+
+    h3 {
+      font-size: 1.1em;
+    }
+  }
+
+  // ── 来源 ──
+  &__source {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    max-width: 100%;
+    min-width: 0;
+    font-size: 0.75rem;
+    color: var(--c-text-3);
+  }
+
+  &__source-label {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  &__source-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+
+    &:hover .comments-wall__source-title {
+      color: var(--c-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
+  &__source-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--c-text-2);
+
+    &--plain {
+      color: var(--c-text-2);
+    }
+  }
+
+  // ── 回复 ──
+  &__replies {
+    list-style: none;
+    margin: 0;
+    padding: 0.85rem 0 0 1rem;
+    border-top: 1px dashed var(--c-border);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  &__reply {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__reply-body {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__reply-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  &__reply-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--c-text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--link {
+      text-decoration: none;
+      max-width: 100%;
+      transition: color 0.2s;
+
+      &:hover {
+        color: var(--c-primary);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+    }
+  }
+
+  &__reply-quote {
+    font-size: 0.7rem;
+    color: var(--c-primary);
+    background: var(--c-primary-soft);
+    border-radius: 2em;
+    padding: 0.05rem 0.45rem;
+    white-space: nowrap;
+  }
+
+  &__content--reply {
+    font-size: 0.85rem;
+    color: var(--c-text-2);
+
+    .comments-wall__rendered img {
+      max-width: min(16rem, 100%);
+    }
+  }
+
+  // ── 查看全部回复 ──
+  &__more {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 2em;
+    background: var(--c-primary-soft);
+    font-size: 0.78rem;
+    color: var(--c-primary);
+    text-decoration: none;
+    transition:
+      background 0.2s,
+      gap 0.2s;
+
+    &::after {
+      content: "→";
+    }
+
+    &:hover {
+      gap: 0.5rem;
+      background: color-mix(in srgb, var(--c-primary) 22%, transparent);
+    }
+  }
+
+  // ── 空状态 ──
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0 1rem;
+    padding: 3rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--ld-bg-card);
+    box-shadow: 0 0.1em 0.2em var(--ld-shadow);
+    color: var(--c-text-2);
+    text-align: center;
+
+    [class^="icon-"] {
+      font-size: 2.5rem;
+      color: var(--c-text-3);
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+  }
+
+  &__empty-hint {
+    font-size: 0.8rem;
+    color: var(--c-text-3);
+  }
+}
+
+// ── 响应式 ──
+@media (max-width: 640px) {
+  .comments-wall {
+    gap: 0.75rem;
+
+    &__list {
+      padding: 0 0.75rem;
+      gap: 0.75rem;
+    }
+
+    &__item {
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+    }
+
+    &__replies {
+      padding-inline-start: 0.75rem;
+    }
+
+    &__rendered img {
+      max-width: 100%;
+    }
+
+    &__content--reply .comments-wall__rendered img {
+      max-width: 100%;
+    }
+
+    &__empty {
+      margin: 0 0.75rem;
+    }
+  }
+}

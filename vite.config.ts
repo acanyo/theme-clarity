@@ -32,6 +32,7 @@ export default ({ mode }: { mode: string }) => {
     links: path.resolve(__dirname, "src/pages/links.ts"),
     friends: path.resolve(__dirname, "src/pages/friends.ts"),
     "page-friends": path.resolve(__dirname, "src/pages/page-friends.ts"),
+    "page-comments": path.resolve(__dirname, "src/pages/page-comments.ts"),
     bangumis: path.resolve(__dirname, "src/styles/bangumis/main.scss"),
     photos: path.resolve(__dirname, "src/styles/photos/main.scss"),
     equipments: path.resolve(__dirname, "src/styles/equipments/main.scss"),
