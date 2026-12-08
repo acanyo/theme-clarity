@@ -53,16 +53,18 @@
   }
 
   &__avatar {
-    width: 2.25rem;
-    height: 2.25rem;
+    // 主题全局规则 img[width][height]{height:auto}（优先级更高）会把固定高度改成 auto，
+    // 导致回复列表 flex 行内的头像被拉伸变形，这里强制保持正方形尺寸
+    width: 2.25rem !important;
+    height: 2.25rem !important;
     border-radius: 50%;
     object-fit: cover;
     flex-shrink: 0;
     background: var(--c-bg-soft);
 
     &--reply {
-      width: 1.75rem;
-      height: 1.75rem;
+      width: 1.75rem !important;
+      height: 1.75rem !important;
     }
 
     &--fallback {
