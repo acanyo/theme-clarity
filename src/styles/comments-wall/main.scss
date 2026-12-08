@@ -185,6 +185,18 @@
     word-break: break-word;
   }
 
+  // 正文图片：统一限制最大宽高，避免超大/超长图片撑破卡片布局。
+  // 用两级类名提高优先级，覆盖 main.css 中全局 img 的 max-width: 100%
+  &__content &__rendered img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(24rem, 100%);
+    max-height: 20rem;
+    border-radius: 0.5rem;
+    justify-self: start;
+  }
+
   &__rendered {
     display: grid;
     gap: 0.4rem;
@@ -244,14 +256,6 @@
       background: var(--c-bg-soft);
       font-family: var(--font-monospace, monospace);
       font-size: 0.9em;
-    }
-
-    img {
-      display: block;
-      max-width: min(24rem, 100%);
-      height: auto;
-      border-radius: 0.5rem;
-      justify-self: start;
     }
 
     video,
@@ -424,10 +428,6 @@
   &__content--reply {
     font-size: 0.85rem;
     color: var(--c-text-2);
-
-    .comments-wall__rendered img {
-      max-width: min(16rem, 100%);
-    }
   }
 
   // ── 查看全部回复 ──
@@ -505,14 +505,6 @@
 
     &__replies {
       padding-inline-start: 0.75rem;
-    }
-
-    &__rendered img {
-      max-width: 100%;
-    }
-
-    &__content--reply .comments-wall__rendered img {
-      max-width: 100%;
     }
 
     &__empty {
