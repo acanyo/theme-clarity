@@ -117,3 +117,51 @@
 		}
 	}
 }
+
+// ========================================
+// 一言 Widget（轻言插件 hitokoto-hub）
+// ========================================
+.hitokoto-widget {
+	.hitokoto-content {
+		font-size: 0.95em;
+		line-height: 1.75;
+		color: var(--c-text-1);
+		font-style: italic;
+		position: relative;
+		padding-inline: 0.8em;
+
+		&::before,
+		&::after {
+			content: "\201C"; // 左双引号
+			position: absolute;
+			color: var(--c-primary);
+			opacity: 0.5;
+			font-size: 1.4em;
+			line-height: 1;
+			font-style: normal;
+		}
+
+		&::before {
+			left: -0.1em;
+			top: -0.1em;
+		}
+
+		&::after {
+			content: "\201D"; // 右双引号
+			right: -0.1em;
+			bottom: -0.3em;
+		}
+	}
+
+	.hitokoto-meta {
+		margin-top: 0.4rem;
+		text-align: right;
+		font-size: 0.78em;
+		color: var(--c-text-3);
+		font-style: normal;
+
+		.hitokoto-source {
+			color: var(--c-text-4);
+		}
+	}
+}

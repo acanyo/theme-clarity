@@ -52,4 +52,27 @@
 			display: none;
 		}
 	}
+
+	// ========================================
+	// 页脚一言（轻言插件 hitokoto-hub）
+	// ========================================
+	.footer-hitokoto {
+		text-align: left;
+		margin: 0.8rem 0 0.5rem;
+		padding: 0.4rem 0;
+		font-size: 0.85em;
+		line-height: 1.8;
+		color: var(--c-text-3);
+
+		.footer-hitokoto-content {
+			font-style: italic;
+			color: var(--c-text-2);
+		}
+
+		.footer-hitokoto-meta {
+			margin-inline-start: 0.5em;
+			color: var(--c-text-4);
+			font-size: 0.9em;
+		}
+	}
 }
