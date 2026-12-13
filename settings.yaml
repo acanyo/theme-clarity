@@ -1456,6 +1456,11 @@ spec:
               label: 启用随机阅读
               value: true
               help: 仅列表模式支持；开启后在朋友圈页显示「随机阅读」入口
+            - $formkit: switch
+              name: enable_stats
+              label: 启用概览统计框
+              value: false
+              help: 在朋友圈页面顶部显示友链数量、收录文章数、上次抓取时间等统计信息（卡片/列表模式均生效）
         - $formkit: group
           name: interaction_plus
           label: 互动增强

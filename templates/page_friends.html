@@ -53,29 +53,31 @@
       </div>
 
       <!-- 概览统计框 -->
-      <div class="friends-stats" id="friends-stats">
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--link-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-link-count" th:text="${linkCount}">0</span>
-            <span class="friends-stat-label">友链</span>
+      <th:block th:if="${friendsConfig?.enable_stats == true}">
+        <div class="friends-stats" id="friends-stats">
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--link-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-link-count" th:text="${linkCount}">0</span>
+              <span class="friends-stat-label">友链</span>
+            </div>
+          </div>
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--rss-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-feed-count" data-placeholder="加载中…">-</span>
+              <span class="friends-stat-label">收录文章</span>
+            </div>
+          </div>
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--clock-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-last-fetch" data-placeholder="加载中…">-</span>
+              <span class="friends-stat-label">上次抓取</span>
+            </div>
           </div>
         </div>
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--rss-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-feed-count" data-placeholder="加载中…">-</span>
-            <span class="friends-stat-label">收录文章</span>
-          </div>
-        </div>
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--clock-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-last-fetch" data-placeholder="加载中…">-</span>
-            <span class="friends-stat-label">上次抓取</span>
-          </div>
-        </div>
-      </div>
+      </th:block>
 
       <div class="friends-list proper-height" id="friends-list">
         <article
@@ -164,29 +166,31 @@
       </div>
 
       <!-- 概览统计框 -->
-      <div class="friends-stats" id="friends-stats">
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--link-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-link-count" th:text="${linkCount}">0</span>
-            <span class="friends-stat-label">友链</span>
+      <th:block th:if="${friendsConfig?.enable_stats == true}">
+        <div class="friends-stats" id="friends-stats">
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--link-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-link-count" th:text="${linkCount}">0</span>
+              <span class="friends-stat-label">友链</span>
+            </div>
+          </div>
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--rss-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-feed-count" data-placeholder="加载中…">-</span>
+              <span class="friends-stat-label">收录文章</span>
+            </div>
+          </div>
+          <div class="friends-stat-item">
+            <span class="friends-stat-icon icon-[ph--clock-bold]"></span>
+            <div class="friends-stat-info">
+              <span class="friends-stat-value" id="stats-last-fetch" data-placeholder="加载中…">-</span>
+              <span class="friends-stat-label">上次抓取</span>
+            </div>
           </div>
         </div>
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--rss-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-feed-count" data-placeholder="加载中…">-</span>
-            <span class="friends-stat-label">收录文章</span>
-          </div>
-        </div>
-        <div class="friends-stat-item">
-          <span class="friends-stat-icon icon-[ph--clock-bold]"></span>
-          <div class="friends-stat-info">
-            <span class="friends-stat-value" id="stats-last-fetch" data-placeholder="加载中…">-</span>
-            <span class="friends-stat-label">上次抓取</span>
-          </div>
-        </div>
-      </div>
+      </th:block>
 
       <div class="page-fcircle proper-height">
         <div
