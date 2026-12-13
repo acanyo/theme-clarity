@@ -6,6 +6,7 @@
  */
 
 const FEED_API = "/apis/api.link.halo.run/v1alpha1/linkfeeds";
+const LINKS_API = "/apis/api.link.halo.run/v1alpha1/links";
 
 interface FeedItem {
   url?: string;
@@ -22,6 +23,27 @@ interface FeedPage {
   nextBeforePublishedAt?: string | null;
   nextBeforeId?: string | null;
   hasNext?: boolean;
+}
+
+/** LinkVo 中 RSS 相关的状态字段 */
+interface LinkRssStatus {
+  itemCount?: number;
+  lastFetchedAt?: string;
+  lastSuccessAt?: string;
+  latestPublishedAt?: string;
+}
+
+/** 公共 REST API 返回的 LinkVo 结构（精简版，只用到 status.rss） */
+interface LinkVo {
+  status?: {
+    rss?: LinkRssStatus;
+  };
+}
+
+/** halo ListResult 分页结构 */
+interface LinkListResult {
+  items?: LinkVo[];
+  total?: number;
 }
 
 interface ArticleData {
@@ -321,6 +343,115 @@ function initRandomArticle(enableRandom: boolean) {
   showRandom();
 }
 
+/** 格式化抓取时间：绝对时间 + 相对时间提示 */
+function formatLastFetched(iso?: string): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+
+  const now = new Date();
+  const diffMs = now.getTime() - d.getTime();
+  const diffMin = Math.floor(diffMs / 60_000);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHour / 24);
+
+  let rel = "";
+  if (diffMin < 1) rel = "刚刚";
+  else if (diffMin < 60) rel = `${diffMin} 分钟前`;
+  else if (diffHour < 24) rel = `${diffHour} 小时前`;
+  else if (diffDay < 30) rel = `${diffDay} 天前`;
+  else rel = "";
+
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const abs = `${y}-${m}-${day} ${hh}:${mm}`;
+
+  return rel ? `${rel}` : abs;
+}
+
+/**
+ * 抓取全部 LinkVo，聚合出 RSS 条目总数和最近一次抓取时间，填充到概览框
+ */
+async function fetchLinksStats() {
+  const statsEl = document.getElementById("friends-stats");
+  if (!statsEl) return; // 概览框不存在说明插件未装或模板未渲染
+
+  const feedCountEl = document.getElementById("stats-feed-count");
+  const lastFetchEl = document.getElementById("stats-last-fetch");
+
+  try {
+    // 第一页先拿 total
+    const res = await fetch(`${LINKS_API}?size=100&page=0`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const first = (await res.json()) as LinkListResult;
+
+    let allItems: LinkVo[] = Array.isArray(first.items) ? first.items : [];
+    const total = first.total ?? allItems.length;
+
+    // 如果 total > 100，翻页拿完（极端情况）
+    const pageSize = 100;
+    const totalPages = Math.ceil(total / pageSize);
+    if (totalPages > 1) {
+      const restPages = Array.from({ length: totalPages - 1 }, (_, i) => i + 1);
+      // 串行 fetch，避免并发过高
+      for (const page of restPages) {
+        const r = await fetch(`${LINKS_API}?size=${pageSize}&page=${page}`, {
+          headers: { Accept: "application/json" },
+        });
+        if (r.ok) {
+          const data = (await r.json()) as LinkListResult;
+          if (Array.isArray(data.items)) allItems = allItems.concat(data.items);
+        }
+      }
+    }
+
+    // 聚合：RSS 条目总数 = Σ link.status.rss.itemCount
+    let totalFeedCount = 0;
+    let latestFetched: number | null = null;
+
+    for (const link of allItems) {
+      const rss = link.status?.rss;
+      if (!rss) continue;
+      if (typeof rss.itemCount === "number" && rss.itemCount > 0) {
+        totalFeedCount += rss.itemCount;
+      }
+      // 取最近一次抓取时间（lastFetchedAt 和 lastSuccessAt 取更靠谱的那个）
+      const candidates = [rss.lastSuccessAt, rss.lastFetchedAt]
+        .filter((s): s is string => !!s)
+        .map((s) => new Date(s).getTime())
+        .filter((t) => !Number.isNaN(t));
+      if (candidates.length > 0) {
+        const max = Math.max(...candidates);
+        if (latestFetched === null || max > latestFetched) {
+          latestFetched = max;
+        }
+      }
+    }
+
+    if (feedCountEl) {
+      feedCountEl.textContent = totalFeedCount > 0 ? totalFeedCount.toLocaleString() : "—";
+    }
+    if (lastFetchEl) {
+      lastFetchEl.textContent = latestFetched !== null ? formatLastFetched(new Date(latestFetched).toISOString()) : "—";
+    }
+  } catch {
+    // 静默降级：填充为 "—"，不阻塞主流程
+    if (feedCountEl && !feedCountEl.dataset.failed) {
+      feedCountEl.textContent = "—";
+      feedCountEl.dataset.failed = "1";
+    }
+    if (lastFetchEl && !lastFetchEl.dataset.failed) {
+      lastFetchEl.textContent = "—";
+      lastFetchEl.dataset.failed = "1";
+    }
+  }
+}
+
 function initFriendsPage() {
   const listEl = document.getElementById("friends-list");
   if (!listEl) return;
@@ -329,6 +460,9 @@ function initFriendsPage() {
   const mode = getMode();
 
   updateCount(listEl);
+  fetchLinksStats().catch(() => {
+    /* 已在内部静默处理 */
+  });
 
   const btn = document.getElementById("friends-load-more-btn") as HTMLButtonElement | null;
   if (btn && btn.dataset.bound !== "1") {

@@ -1,0 +1,98 @@
+// ========================================
+// 概览统计框 (Friends Stats Bar)
+// 位于朋友圈页头与内容列表之间
+// ========================================
+
+@use 'variables' as *;
+
+.friends-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-md;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-lg;
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c-primary), transparent 92%) 0%,
+    color-mix(in srgb, var(--c-primary), transparent 96%) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--c-primary), transparent 85%);
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+
+  transition:
+    background-color $transition-normal $easing-default,
+    border-color $transition-normal $easing-default;
+
+  @media (max-width: $breakpoint-mobile) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-xs;
+    padding: $spacing-sm $spacing-md;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.friends-stat-item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+
+  @media (max-width: $breakpoint-mobile) {
+    gap: $spacing-sm;
+  }
+}
+
+.friends-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+
+  font-size: 1.1rem;
+  color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary), transparent 88%);
+  border-radius: $radius-sm;
+
+  @media (max-width: $breakpoint-mobile) {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+.friends-stat-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.friends-stat-value {
+  font-size: $font-size-xl;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-text);
+
+  &:empty::before,
+  &[data-placeholder] {
+    color: color-mix(in srgb, var(--c-text), transparent 55%);
+    font-weight: 400;
+    font-size: $font-size-md;
+  }
+
+  @media (max-width: $breakpoint-mobile) {
+    font-size: $font-size-lg;
+  }
+}
+
+.friends-stat-label {
+  font-size: $font-size-xs;
+  color: color-mix(in srgb, var(--c-text), transparent 45%);
+  margin-top: 2px;
+
+  @media (max-width: $breakpoint-mobile) {
+    font-size: 0.65rem;
+  }
+}
