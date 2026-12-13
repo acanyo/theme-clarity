@@ -1,0 +1,34 @@
+<!--/*
+  一言（轻言插件）侧边栏小组件
+  依赖插件：hitokoto-hub（轻言）
+  依赖 Finder：hitokotoFinder.randomSentences(size, categoryName)
+*/-->
+<section
+  th:fragment="hitokoto-widget"
+  class="widget hitokoto-widget"
+  th:if="${pluginFinder.available('hitokoto-hub')}"
+  th:with="
+    hitokotoTitle = ${item.hitokoto_title ?: '一言'},
+    categoryName = ${(not #strings.isEmpty(item.hitokoto_category)) ? item.hitokoto_category : null},
+    linkText = ${item.hitokoto_link_text}
+  "
+>
+  <hgroup class="widget-title">
+    <span class="title-text text-creative" th:text="${hitokotoTitle}">一言</span>
+    <a th:if="${not #strings.isEmpty(linkText)}" href="/hitokoto" aria-label="查看全部" title="查看全部">
+      <span class="icon-[ph--arrow-right-bold]"></span>
+    </a>
+  </hgroup>
+  <div class="widget-body widget-card">
+    <th:block th:each="s : ${hitokotoFinder.randomSentences(1, categoryName)}">
+      <p class="hitokoto-content" th:text="${s.content}"></p>
+      <p class="hitokoto-meta">
+        <span th:if="${s.author != null and not #strings.isEmpty(s.author)}" th:text="${s.author}"></span>
+        <span
+          th:if="${s.source != null and not #strings.isEmpty(s.source)}"
+          th:text="${#strings.isEmpty(s.author) ? s.source : ' · ' + s.source}"
+        ></span>
+      </p>
+    </th:block>
+  </div>
+</section>

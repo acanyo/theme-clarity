@@ -27,6 +27,14 @@
           <th:block th:case="'weather'">
             <th:block th:replace="~{modules/aside-widgets/weather-widget :: weather-widget}"></th:block>
           </th:block>
+          <th:block th:case="'hitokoto'">
+            <th:block th:replace="~{modules/aside-widgets/hitokoto-widget :: hitokoto-widget}"></th:block>
+            <th:block th:unless="${pluginFinder.available('hitokoto-hub')}">
+              <th:block
+                th:replace="~{modules/plugin-hint :: hint(feature='侧边栏「一言」组件', plugin='轻言（hitokoto-hub）', hintId='hitokoto-widget', extraClass='widget')}"
+              ></th:block>
+            </th:block>
+          </th:block>
           <th:block th:case="'moments'">
             <th:block th:replace="~{modules/aside-widgets/moments-widget :: moments-widget}"></th:block>
             <th:block th:unless="${pluginFinder.available('PluginMoments')}">

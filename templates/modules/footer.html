@@ -118,5 +118,18 @@
     <halo:footer />
   </div>
 
+  <th:block th:if="${theme.config.footer.enable_hitokoto and pluginFinder.available('hitokoto-hub')}">
+    <div class="footer-hitokoto">
+      <th:block th:each="s : ${hitokotoFinder.randomSentences(1, null)}">
+        <span class="footer-hitokoto-content" th:text="${s.content}"></span>
+        <span
+          class="footer-hitokoto-meta"
+          th:if="${s.author != null and not #strings.isEmpty(s.author)}"
+          th:text="'—— ' + ${s.author}"
+        ></span>
+      </th:block>
+    </div>
+  </th:block>
+
   <p>© <span th:text="${#temporals.year(#temporals.createNow())}"></span> <span th:text="${site.title}"></span></p>
 </footer>

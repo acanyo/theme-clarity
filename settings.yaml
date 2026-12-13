@@ -472,6 +472,12 @@ spec:
               attrs:
                 style: "color: #92400e;"
               children: " 并配置 Uptime Kuma"
+        - $formkit: switch
+          name: enable_hitokoto
+          id: enable_hitokoto
+          label: 启用页脚一言
+          value: false
+          help: 在页脚版权区域上方显示随机一言，需安装「轻言（hitokoto-hub）」插件
     - group: music
       label: 音乐播放器
       formSchema:
@@ -620,7 +626,7 @@ spec:
                 - $formkit: select
                   name: widget
                   label: 小组件
-                  help: 「微语」需安装并启用「瞬间」插件后可用；「活跃日历」中的瞬间数据同样依赖该插件
+                  help: 「微语」需安装并启用「瞬间」插件后可用；「活跃日历」中的瞬间数据同样依赖该插件；「一言」需安装「轻言（hitokoto-hub）」插件
                   options:
                     - value: "stats"
                       label: 博客统计
@@ -628,6 +634,8 @@ spec:
                       label: 技术信息
                     - value: "weather"
                       label: 天气预报
+                    - value: "hitokoto"
+                      label: 一言
                     - value: "moments"
                       label: 微语
                     - value: "community"
@@ -661,6 +669,26 @@ spec:
                   min: 1
                   max: 10
                   if: "$value.widget === 'popular-posts' || $value.widget === 'latest-posts'"
+                - $formkit: text
+                  name: hitokoto_title
+                  label: 标题
+                  value: "一言"
+                  placeholder: 一言
+                  if: "$value.widget === 'hitokoto'"
+                - $formkit: text
+                  name: hitokoto_category
+                  label: 分类名称
+                  value: ""
+                  placeholder: 留空使用插件默认分类
+                  help: 留空时使用轻言插件后台设置的默认分类；可填写分类的 metadata.name 来限定，如 "anime"、"manga" 等
+                  if: "$value.widget === 'hitokoto'"
+                - $formkit: text
+                  name: hitokoto_link_text
+                  label: 链接文本
+                  value: "查看全部"
+                  placeholder: 查看全部
+                  help: 留空则不显示链接；链接固定指向 /hitokoto
+                  if: "$value.widget === 'hitokoto'"
                 - $formkit: text
                   name: moments_title
                   label: 标题
