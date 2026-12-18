@@ -52,7 +52,12 @@ export function registerUserAuth(alpine: typeof Alpine) {
 
     async checkLoginStatus() {
       try {
-        const res = await fetch("/apis/api.console.halo.run/v1alpha1/users/-");
+        // Halo 2.27.0 起 Console 自助接口已废弃，改用 UC API
+        const useUcApi = (window as any).themeConfig?.halo?.useUcApi === true;
+        const apiUrl = useUcApi
+          ? "/apis/uc.api.halo.run/v1alpha1/users/-"
+          : "/apis/api.console.halo.run/v1alpha1/users/-";
+        const res = await fetch(apiUrl);
         if (res.ok) {
           const data = await res.json();
           const userName = data.user?.metadata?.name;
