@@ -8,7 +8,7 @@
   </th:block>
   <th:block th:fragment="content">
     <!-- 移动端页头 -->
-    <div th:replace="~{modules/links/mobile-header}"></div>
+    <th:block th:replace="~{modules/header :: header(true, ${theme.config.links?.title ?: '友链'})}" />
 
     <div class="links-page">
       <!-- 友链列表 -->

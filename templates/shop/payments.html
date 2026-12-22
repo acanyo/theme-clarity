@@ -9,7 +9,8 @@
   <th:block th:fragment="content">
     <th:block th:replace="~{shop/modules/breadcrumb}" />
 
-    <shop-page-payments th:orderCode="${orderCode}" th:csrfToken="${_csrf.token}"> </shop-page-payments>
+    <shop-page-payments th:orderCode="${orderCode}" th:csrfToken="${_csrf.token}" th:authenticated="${authenticated}">
+    </shop-page-payments>
 
     <th:block th:replace="~{shop/modules/script}" />
   </th:block>

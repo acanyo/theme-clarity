@@ -13,14 +13,14 @@
         th:with="
           myTitle = ${#strings.isEmpty(theme.config.links.my_info?.title)} ? ${site.title} : ${theme.config.links.my_info.title},
           myUrl = ${#strings.isEmpty(theme.config.links.my_info?.url)} ? ${site.url} : ${theme.config.links.my_info.url},
-          myLogo = ${#strings.isEmpty(theme.config.links.my_info?.logo)} ? ${theme.config.header.logo} : ${theme.config.links.my_info.logo},
+          myLogo = ${#strings.isEmpty(theme.config.links.my_info?.logo)} ? ${theme.config.header.logo ?: site.logo} : ${theme.config.links.my_info.logo},
           myDesc = ${#strings.isEmpty(theme.config.links.my_info?.description)} ? ${theme.config.header.subtitle} : ${theme.config.links.my_info.description},
           myRss = ${#strings.isEmpty(theme.config.links.my_info?.rss)} ? '/rss.xml' : ${theme.config.links.my_info.rss}
         "
       >
         <div class="my-feed-card gradient-card">
           <div class="avatar">
-            <img th:src="${myLogo}" th:alt="${myTitle}" />
+            <img th:if="${not #strings.isEmpty(myLogo)}" th:src="${myLogo}" th:alt="${myTitle}" />
           </div>
           <div class="info">
             <span class="author" th:text="${myTitle}"></span>
@@ -43,7 +43,7 @@
               <span class="icon-[ph--copy-bold]"></span>
             </button>
           </div>
-          <div class="copy-item">
+          <div class="copy-item" th:if="${not #strings.isEmpty(myLogo)}">
             <span class="prompt">Logo</span>
             <div class="code" th:text="${myLogo}"></div>
             <button class="operation copy-btn" aria-label="复制" th:data-copy="${myLogo}">

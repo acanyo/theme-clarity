@@ -9,11 +9,12 @@ export const getMetaKey = (el: Element): string => {
   const property = el.getAttribute("property") || "";
   const rel = el.getAttribute("rel") || "";
   const content = el.getAttribute("content") || "";
-  const href = el.getAttribute("href") || "";
 
-  // 对于 link[rel="canonical"]，使用 rel + href 作为键
-  if (rel === "canonical") {
-    return `link:${rel}:${href}`;
+  if (rel === "canonical") return "link:canonical";
+
+  // 文章标签和分享图可以有多个不同的值。
+  if (property === "article:tag" || property === "og:image") {
+    return `meta:property:${property}:${content}`;
   }
 
   // 对于 meta 标签，使用 name 或 property 作为键（只保留第一个）

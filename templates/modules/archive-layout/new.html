@@ -1,7 +1,4 @@
-<th:block
-  th:fragment="layout(title, posts, thumbnail, backUrl, backText, icon, emptyText)"
-  th:with="from=${from ?: ''}, linkSuffix=${!#strings.isEmpty(from) ? '?from=' + from : ''}"
->
+<th:block th:fragment="layout(title, posts, thumbnail, backUrl, backText, icon, emptyText, caller)">
   <div class="archive proper-height">
     <header class="archive-simple-header">
       <a th:href="${backUrl}" class="archive-back" th:title="'返回' + ${backText}">
@@ -22,7 +19,7 @@
       >
         <time th:text="${#temporals.format(post.spec.publishTime, 'MM/dd')}"></time>
         <a
-          th:href="${post.status.permalink + linkSuffix}"
+          th:href="@{${post.status.permalink}(from=${caller},source=${_resourceReference.name})}"
           th:data-article-key="${post.status.permalink}"
           class="article-link gradient-card"
         >

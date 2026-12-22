@@ -1,166 +1,83 @@
-<th:block th:fragment="seo(pageTitle, includeDefaultTitle)">
+<th:block
+  th:fragment="seo(pageTitle, includeDefaultTitle)"
+  th:with="entry=${post ?: singlePage},
+           title=${pageTitle ?: (entry != null ? entry.spec.title : (author != null ? author.spec.displayName + ' 的文章' : null))},
+           separator=${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}"
+>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title
-    th:if="${includeDefaultTitle != false and pageTitle != null}"
-    th:text="${pageTitle} + (${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}) + ${site.title}"
+    th:if="${includeDefaultTitle != false}"
+    th:text="${title != null ? title + separator + site.title : (not #strings.isEmpty(site.subtitle) ? site.title + separator + site.subtitle : site.title)}"
   ></title>
-  <title
-    th:if="${includeDefaultTitle != false and pageTitle == null and post != null}"
-    th:text="${post.spec.title} + (${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}) + ${site.title}"
-  ></title>
-  <title
-    th:if="${includeDefaultTitle != false and pageTitle == null and singlePage != null and post == null}"
-    th:text="${singlePage.spec.title} + (${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}) + ${site.title}"
-  ></title>
-  <title
-    th:if="${includeDefaultTitle != false and pageTitle == null and author != null and post == null and singlePage == null}"
-    th:text="${author.spec.displayName} + ' 的文章' + (${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}) + ${site.title}"
-  ></title>
-  <title
-    th:if="${includeDefaultTitle != false and pageTitle == null and post == null and singlePage == null and author == null}"
-    th:text="${site.subtitle} ? (${site.title} + (${theme.config.custom.title_type == 'across' ? ' - ' : ' | '}) + ${site.subtitle}) : ${site.title}"
-  ></title>
-  <meta name="description" th:if="${post != null}" th:content="${post.status.excerpt ?: site.subtitle}" />
   <meta
-    name="description"
-    th:if="${singlePage != null and post == null}"
-    th:content="${singlePage.status.excerpt ?: site.subtitle}"
+    name="author"
+    th:content="${post?.owner?.displayName ?: (author != null ? author.spec.displayName : site.title)}"
   />
-  <meta
-    name="description"
-    th:if="${author != null and post == null and singlePage == null}"
-    th:content="${author.spec.bio ?: (author.spec.displayName + ' 的文章归档')}"
-  />
-  <meta
-    name="description"
-    th:if="${post == null and singlePage == null and author == null}"
-    th:content="${site.subtitle}"
-  />
-  <th:block th:if="${post != null and not #lists.isEmpty(post.tags)}">
-    <meta name="keywords" th:content="${#strings.listJoin(post.tags.![spec.displayName], ', ')}" />
+  <th:block th:with="icon=${site.favicon ?: site.logo}">
+    <link rel="icon" th:if="${not #strings.isEmpty(icon)}" th:href="${icon}" />
+    <link rel="apple-touch-icon" th:if="${not #strings.isEmpty(icon)}" th:href="${icon}" />
   </th:block>
-  <meta name="author" th:if="${post != null and post.owner != null}" th:content="${post.owner.displayName}" />
-  <meta name="author" th:if="${author != null and post == null}" th:content="${author.spec.displayName}" />
-  <meta name="author" th:if="${post == null and author == null}" th:content="${site.title}" />
-  <link rel="canonical" th:if="${post != null}" th:href="${site.url + post.status.permalink}" />
-  <link
-    rel="canonical"
-    th:if="${singlePage != null and post == null}"
-    th:href="${site.url + singlePage.status.permalink}"
-  />
-  <link
-    rel="canonical"
-    th:if="${author != null and post == null and singlePage == null}"
-    th:href="${site.url + author.status.permalink}"
-  />
-  <link rel="canonical" th:if="${post == null and singlePage == null and author == null}" th:href="${site.url}" />
-  <link rel="icon" th:href="${site.favicon ?: site.logo}" />
-  <link rel="apple-touch-icon" th:href="${site.favicon ?: site.logo}" />
   <link
     rel="alternate"
     type="application/rss+xml"
     th:href="${site.url + '/rss.xml'}"
     th:title="${site.title + ' - RSS Feed'}"
   />
-  <meta property="og:site_name" th:content="${site.title}" />
-  <meta property="og:locale" content="zh_CN" />
-  <th:block th:if="${post != null}">
-    <meta property="og:type" content="article" />
-    <meta property="og:title" th:content="${post.spec.title}" />
-    <meta property="og:description" th:content="${post.status.excerpt ?: site.subtitle}" />
-    <meta property="og:url" th:content="${site.url + post.status.permalink}" />
-    <meta property="og:image" th:if="${post.spec.cover}" th:content="${post.spec.cover}" />
-    <meta property="og:image" th:unless="${post.spec.cover}" th:content="${site.logo}" />
-    <meta
-      property="article:published_time"
-      th:if="${post.spec.publishTime}"
-      th:content="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd''T''HH:mm:ssXXX')}"
-    />
-    <meta
-      property="article:modified_time"
-      th:if="${post.status.lastModifyTime}"
-      th:content="${#temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd''T''HH:mm:ssXXX')}"
-    />
-    <meta property="article:author" th:if="${post.owner != null}" th:content="${post.owner.displayName}" />
-    <meta
-      property="article:section"
-      th:if="${not #lists.isEmpty(post.categories)}"
-      th:content="${post.categories[0].spec.displayName}"
-    />
-    <th:block th:if="${not #lists.isEmpty(post.tags)}">
-      <meta th:each="tag : ${post.tags}" property="article:tag" th:content="${tag.spec.displayName}" />
+  <th:block
+    th:if="${theme.config.custom.enable_page_meta != false}"
+    th:with="pageSuffix=${posts != null and posts.page > 1 ? '/page/' + posts.page : ''},
+             archivePath=${author != null ? '/authors/' + #uris.escapePathSegment(_resourceReference.name)
+               : (category != null ? category.status.permalink : tag?.status?.permalink)},
+             canonical=${entry != null ? site.url + entry.status.permalink
+               : (posts != null ? site.url + (archivePath ?: '') + pageSuffix : null)},
+             summary=${entry != null ? (entry.status.excerpt ?: site.subtitle)
+               : (author != null ? (author.spec.bio ?: (author.spec.displayName + ' 的文章归档')) : site.subtitle)},
+             image=${entry?.spec?.cover ?: author?.spec?.avatar ?: site.logo},
+             imageUrl=${image != null and #strings.startsWith(image, '/') and not #strings.startsWith(image, '//') ? site.url + image : image}"
+  >
+    <link rel="canonical" th:if="${canonical != null}" th:href="${canonical}" />
+    <meta property="og:site_name" th:content="${site.title}" />
+    <meta property="og:locale" th:content="${#strings.replace(site.language, '-', '_')}" />
+    <meta property="og:type" th:content="${post != null ? 'article' : (author != null ? 'profile' : 'website')}" />
+    <meta property="og:title" th:content="${title ?: site.title}" />
+    <meta property="og:url" th:if="${canonical != null}" th:content="${canonical}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" th:content="${title ?: site.title}" />
+    <th:block th:if="${not #strings.isEmpty(summary)}">
+      <meta property="og:description" th:content="${summary}" />
+      <meta name="twitter:description" th:content="${summary}" />
     </th:block>
-  </th:block>
-  <th:block th:if="${singlePage != null and post == null}">
-    <meta property="og:type" content="website" />
-    <meta property="og:title" th:content="${singlePage.spec.title}" />
-    <meta property="og:description" th:content="${singlePage.status.excerpt ?: site.subtitle}" />
-    <meta property="og:url" th:content="${site.url + singlePage.status.permalink}" />
-    <meta property="og:image" th:if="${singlePage.spec.cover}" th:content="${singlePage.spec.cover}" />
-    <meta property="og:image" th:unless="${singlePage.spec.cover}" th:content="${site.logo}" />
-  </th:block>
-  <th:block th:if="${author != null and post == null and singlePage == null}">
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" th:content="${author.spec.displayName} + ' 的文章'" />
-    <meta property="og:description" th:content="${author.spec.bio ?: (author.spec.displayName + ' 的文章归档')}" />
-    <meta property="og:url" th:content="${site.url + author.status.permalink}" />
-    <meta property="og:image" th:if="${author.spec.avatar}" th:content="${author.spec.avatar}" />
-    <meta property="og:image" th:unless="${author.spec.avatar}" th:content="${site.logo}" />
-    <meta property="profile:username" th:content="${author.metadata.name}" />
-  </th:block>
-  <th:block th:if="${post == null and singlePage == null and author == null}">
-    <meta property="og:type" content="website" />
-    <meta property="og:title" th:content="${site.title}" />
-    <meta property="og:description" th:content="${site.subtitle}" />
-    <meta property="og:url" th:content="${site.url}" />
-    <meta property="og:image" th:content="${site.logo}" />
-  </th:block>
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" th:if="${post != null}" th:content="${post.spec.title}" />
-  <meta name="twitter:title" th:if="${singlePage != null and post == null}" th:content="${singlePage.spec.title}" />
-  <meta
-    name="twitter:title"
-    th:if="${author != null and post == null and singlePage == null}"
-    th:content="${author.spec.displayName} + ' 的文章'"
-  />
-  <meta
-    name="twitter:title"
-    th:if="${post == null and singlePage == null and author == null}"
-    th:content="${site.title}"
-  />
-
-  <meta name="twitter:description" th:if="${post != null}" th:content="${post.status.excerpt ?: site.subtitle}" />
-  <meta
-    name="twitter:description"
-    th:if="${singlePage != null and post == null}"
-    th:content="${singlePage.status.excerpt ?: site.subtitle}"
-  />
-  <meta
-    name="twitter:description"
-    th:if="${author != null and post == null and singlePage == null}"
-    th:content="${author.spec.bio ?: (author.spec.displayName + ' 的文章归档')}"
-  />
-  <meta
-    name="twitter:description"
-    th:if="${post == null and singlePage == null and author == null}"
-    th:content="${site.subtitle}"
-  />
-
-  <th:block th:if="${post != null}">
-    <meta name="twitter:image" th:if="${post.spec.cover}" th:content="${post.spec.cover}" />
-    <meta name="twitter:image" th:unless="${post.spec.cover}" th:content="${site.logo}" />
-  </th:block>
-  <th:block th:if="${singlePage != null and post == null}">
-    <meta name="twitter:image" th:if="${singlePage.spec.cover}" th:content="${singlePage.spec.cover}" />
-    <meta name="twitter:image" th:unless="${singlePage.spec.cover}" th:content="${site.logo}" />
-  </th:block>
-  <th:block th:if="${author != null and post == null and singlePage == null}">
-    <meta name="twitter:image" th:if="${author.spec.avatar}" th:content="${author.spec.avatar}" />
-    <meta name="twitter:image" th:unless="${author.spec.avatar}" th:content="${site.logo}" />
-  </th:block>
-  <th:block th:if="${post == null and singlePage == null and author == null}">
-    <meta name="twitter:image" th:content="${site.logo}" />
+    <th:block th:if="${not #strings.isEmpty(imageUrl)}">
+      <meta property="og:image" th:content="${imageUrl}" />
+      <meta name="twitter:image" th:content="${imageUrl}" />
+    </th:block>
+    <meta
+      property="profile:username"
+      th:if="${author != null and author.metadata.name != 'ghost'}"
+      th:content="${author.metadata.name}"
+    />
+    <th:block th:if="${post != null}">
+      <meta
+        property="article:published_time"
+        th:if="${post.spec.publishTime}"
+        th:content="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd''T''HH:mm:ssXXX')}"
+      />
+      <meta
+        property="article:modified_time"
+        th:if="${post.status.lastModifyTime}"
+        th:content="${#temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd''T''HH:mm:ssXXX')}"
+      />
+      <meta property="article:author" th:if="${post.owner != null}" th:content="${post.owner.displayName}" />
+      <meta
+        property="article:section"
+        th:if="${not #lists.isEmpty(post.categories)}"
+        th:content="${post.categories[0].spec.displayName}"
+      />
+      <th:block th:if="${not #lists.isEmpty(post.tags)}">
+        <meta th:each="tag : ${post.tags}" property="article:tag" th:content="${tag.spec.displayName}" />
+      </th:block>
+    </th:block>
   </th:block>
 </th:block>

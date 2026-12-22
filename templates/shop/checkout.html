@@ -9,7 +9,8 @@
   <th:block th:fragment="content">
     <th:block th:replace="~{shop/modules/breadcrumb}" />
 
-    <shop-page-checkout th:contextId="${context.id}" th:csrfToken="${_csrf.token}"> </shop-page-checkout>
+    <shop-page-checkout th:contextId="${context.id}" th:csrfToken="${_csrf.token}" th:authenticated="${authenticated}">
+    </shop-page-checkout>
 
     <th:block th:replace="~{shop/modules/script}" />
   </th:block>

@@ -94,6 +94,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--shop-spacing-sm);
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     margin-bottom: var(--shop-spacing-sm);
     font-size: var(--shop-font-size-base);
     color: var(--shop-gray-700);

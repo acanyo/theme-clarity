@@ -6,7 +6,7 @@
   <th:block th:fragment="content">
     <div
       class="archive proper-height"
-      th:with="hipWanted=${theme.config.plugins?.interaction_plus?.enable != false}, hipEnabled=${hipWanted and pluginFinder.available('interaction-plus')}, hipId=${hipEnabled ? interactionPlus.getIdentity(author.metadata.name) : null}, hipWall=${hipEnabled ? interactionPlus.getDecorations(author.metadata.name) : null}, worn=${hipId?.decorations}"
+      th:with="hipWanted=${theme.config.plugins?.interaction_plus?.enable != false}, hipEnabled=${hipWanted and author.metadata.name != 'ghost' and pluginFinder.available('interaction-plus')}, hipId=${hipEnabled ? interactionPlus.getIdentity(author.metadata.name) : null}, hipWall=${hipEnabled ? interactionPlus.getDecorations(author.metadata.name) : null}, worn=${hipId?.decorations}"
     >
       <!--
         产品闸门只看主题开关。Finder 仍必须先确认插件在场，否则 interactionPlus 未绑定会整页 500。
@@ -257,7 +257,11 @@
           th:style="'--delay: ' + ${iterStat.index * 0.03} + 's'"
         >
           <time th:text="${#temporals.format(post.spec.publishTime, 'MM/dd')}"></time>
-          <a th:href="${post.status.permalink + '?from=author'}" class="article-link gradient-card">
+          <a
+            th:href="@{${post.status.permalink}(from='author',source=${_resourceReference.name})}"
+            th:data-article-key="${post.status.permalink}"
+            class="article-link gradient-card"
+          >
             <span class="article-title" th:text="${post.spec.title}" th:title="${post.spec.title}"></span>
             <th:block th:if="${post.spec.pinned}" th:insert="~{modules/common/pinned-icon :: pinned-icon}" />
             <img

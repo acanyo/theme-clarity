@@ -4,33 +4,30 @@
 -->
 
 <th:block th:fragment="pagination(data)">
-  <!--
-    pageQuery（可选）：调用方携带的查询串（如首页 ?sort=update）。
-    传入后 prev/next 改用表达式构造（首页 /page/N 路由），以适配无 prevUrl/nextUrl 的普通 ListResult；
-    数字页码与跳页由前端基于当前 URL 构造，自动保留查询参数。
-  -->
+  <!-- 商城按查询参数翻页，最近更新按首页路径翻页，其他列表沿用 Halo 提供的链接。 -->
   <th:block
-    th:with="sideCountStr=${theme.config.custom.page_side_count},
+    th:with="hasPrev=${data.hasPrevious},
+                     hasNext=${data.hasNext},
+                     sideCountStr=${theme.config.custom.page_side_count},
                      sideCount=${sideCountStr != null ? T(java.lang.Integer).parseInt(sideCountStr) : 5},
                      showFirstPage=${data.page - sideCount > 1},
                      showStartEllipsis=${data.page - sideCount > 2},
                      showLastPage=${data.page + sideCount < data.totalPages},
                      showEndEllipsis=${data.page + sideCount < data.totalPages - 1},
-                     exprNav=${pageQuery != null},
-                     queryStr=${pageQuery ?: ''},
-                     exprPrevUrl=${data.hasPrevious ? (((data.page - 1) == 1) ? '/' : ('/page/' + (data.page - 1))) + queryStr : null},
-                     exprNextUrl=${data.hasNext ? ('/page/' + (data.page + 1)) + queryStr : null},
-                     prevHref=${exprNav ? exprPrevUrl : data.prevUrl},
-                     nextHref=${exprNav ? exprNextUrl : data.nextUrl}"
+                     prevPath=${!hasPrev or queryPagination == true ? null : (pageQuery != null ? (data.page == 2 ? '/' : '/page/' + (data.page - 1)) + pageQuery : data.prevUrl)},
+                     nextPath=${!hasNext or queryPagination == true ? null : (pageQuery != null ? '/page/' + (data.page + 1) + pageQuery : data.nextUrl)},
+                     prevHref=${prevPath != null} ? @{${prevPath}} : '',
+                     nextHref=${nextPath != null} ? @{${nextPath}} : ''"
   >
     <nav
       class="pagination-wrapper sticky-pagination"
       th:if="${data.totalPages > 1}"
       th:aria-label="|第${data.page}页，共${data.totalPages}页|"
-      th:attr="data-prev-url=${data.hasPrevious ? prevHref : ''}, data-next-url=${data.hasNext ? nextHref : ''}, data-current-page=${data.page}, data-total-pages=${data.totalPages}, data-page-count=${sideCount * 2 + 1}"
+      th:data-query-pagination="${queryPagination == true}"
+      th:attr="data-prev-url=${prevHref}, data-next-url=${nextHref}, data-current-page=${data.page}, data-total-pages=${data.totalPages}, data-page-count=${sideCount * 2 + 1}"
     >
       <a
-        th:if="${data.hasPrevious}"
+        th:if="${queryPagination != true and hasPrev}"
         th:href="${prevHref}"
         class="button pagination-button rtl-flip"
         aria-label="上一页"
@@ -38,11 +35,13 @@
         <span class="icon-[ph--arrow-fat-left-duotone]"></span>
       </a>
       <button
-        th:unless="${data.hasPrevious}"
+        th:if="${queryPagination == true or !hasPrev}"
+        th:data-page="${data.page - 1}"
+        th:disabled="${!hasPrev}"
+        onclick="goToPageNumber(this)"
         class="button pagination-button rtl-flip"
         type="button"
         aria-label="上一页"
-        disabled
       >
         <span class="icon-[ph--arrow-fat-left-duotone]"></span>
       </button>
@@ -91,15 +90,22 @@
         onclick="goToPageNumber(this)"
       ></button>
 
-      <a th:if="${data.hasNext}" th:href="${nextHref}" class="button pagination-button rtl-flip" aria-label="下一页">
+      <a
+        th:if="${queryPagination != true and hasNext}"
+        th:href="${nextHref}"
+        class="button pagination-button rtl-flip"
+        aria-label="下一页"
+      >
         <span class="icon-[ph--arrow-fat-right-duotone]"></span>
       </a>
       <button
-        th:unless="${data.hasNext}"
+        th:if="${queryPagination == true or !hasNext}"
+        th:data-page="${data.page + 1}"
+        th:disabled="${!hasNext}"
+        onclick="goToPageNumber(this)"
         class="button pagination-button rtl-flip"
         type="button"
         aria-label="下一页"
-        disabled
       >
         <span class="icon-[ph--arrow-fat-right-duotone]"></span>
       </button>

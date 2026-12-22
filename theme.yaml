@@ -14,8 +14,8 @@ spec:
   issues: https://github.com/acanyo/theme-clarity/issues
   settingName: "theme-clarity-setting"
   configMapName: "theme-clarity-configMap"
-  version: "1.7.1-beta.5"
-  requires: ">=2.26.0"
+  version: "1.8.0"
+  requires: ">=2.28.0"
   customTemplates:
     page:
       - name: 朋友圈

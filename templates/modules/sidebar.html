@@ -3,7 +3,7 @@
   id="z-sidebar"
   th:classappend="${theme.config.header.menu_icon_color_invert == true ? 'menu-icon-invert' : ''}"
 >
-  <th:block th:replace="~{modules/header :: header}" />
+  <th:block th:replace="~{modules/header :: header(false, ${theme.config.header.subtitle})}" />
 
   <nav class="sidebar-nav scrollcheck-y">
     <!-- 搜索组件 -->

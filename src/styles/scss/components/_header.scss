@@ -40,6 +40,15 @@
 // ========================================
 // Logo 图片
 // ========================================
+.clarity-logo.dark-logo,
+:root.dark .clarity-logo:has(+ .dark-logo) {
+	display: none;
+}
+
+:root.dark .clarity-logo.dark-logo {
+	display: block;
+}
+
 .clarity-logo {
 	height: 3em;
 

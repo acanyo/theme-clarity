@@ -1,10 +1,11 @@
 <!doctype html>
-<html th:lang="${#locale.toLanguageTag}" th:fragment="layout (title,head,body)">
+<html th:lang="${#locale.toLanguageTag()}" th:fragment="layout (title,head,body)">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2" />
     <title th:text="${title}"></title>
+    <meta name="robots" content="noindex,nofollow" />
 
     <link
       rel="preload"
@@ -29,7 +30,10 @@
     <th:block th:if="${theme.config.development.enabled}">
       <script type="module" src="http://localhost:5173/@vite/client"></script>
       <script type="module" src="http://localhost:5173/main.ts"></script>
-      <script type="module" src="http://localhost:5173/auth.ts"></script>
+      <link
+        rel="stylesheet"
+        th:href="${theme.config.auth.style == 'animated-characters' ? 'http://localhost:5173/styles/auth/animated-characters.css' : 'http://localhost:5173/styles/auth/halo.css'}"
+      />
     </th:block>
 
     <th:block th:unless="${theme.config.development.enabled}">
@@ -44,7 +48,7 @@
       <link
         rel="stylesheet"
         th:href="@{/assets/dist/auth/halo.css?v={version}(version=${theme.spec.version})}"
-        th:if="${theme.config.auth.style == 'halo'}"
+        th:if="${theme.config.auth.style != 'animated-characters'}"
       />
       <link
         rel="stylesheet"
@@ -61,6 +65,30 @@
         --c-primary: [(${theme.config.style.primary_color})] !important;
         --c-primary-soft: color-mix(in srgb, [(${theme.config.style.primary_color})], transparent 85%) !important;
         --c-accent: [(${theme.config.style.accent_color})] !important;
+      }
+      /* Halo 2.28 将国际区号选择框和手机号输入框放在同一个表单项内。 */
+      .halo-form .form-input:has(> #phoneRegion) {
+        margin-bottom: 0.5rem;
+        min-width: 0;
+      }
+      .halo-form #phoneRegion {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        min-height: 2.25rem;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-overflow: ellipsis;
+        cursor: pointer;
+      }
+      .halo-form #phoneRegion:focus-visible {
+        outline: 2px solid var(--c-primary);
+        outline-offset: 2px;
+      }
+      .halo-form input[type="tel"] {
+        min-width: 0;
       }
       .halo-logo {
         display: none !important;
@@ -87,7 +115,7 @@
     <th:block th:if="${theme.config.auth.style == 'animated-characters'}">
       <th:block th:replace="~{gateway_fragments/modules/animated-characters :: layout(${title}, ${head}, ${body})}" />
     </th:block>
-    <th:block th:if="${theme.config.auth.style == 'halo' or theme.config.auth.style == null}">
+    <th:block th:if="${theme.config.auth.style != 'animated-characters'}">
       <th:block th:replace="~{gateway_fragments/modules/halo :: layout(${title}, ${head}, ${body})}" />
     </th:block>
   </body>

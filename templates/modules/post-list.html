@@ -1,8 +1,7 @@
 <div
   class="post-list"
   th:fragment="list(posts, caller)"
-  th:with="from=${from ?: ''}, showModified=${showModified ?: false},
-           linkSuffix=${!#strings.isEmpty(from) ? '?from=' + from : ''}"
+  th:with="showModified=${caller == 'index' and isUpdate == true}"
 >
   <th:block th:replace="~{modules/order-toggle :: toolbar}" />
 
@@ -10,12 +9,17 @@
     <th:block th:each="post,iterStat : ${posts.items}">
       <article
         class="article-card card"
+        th:with="hasCover=${not #strings.isEmpty(post.spec.cover)},
+                 useDefaultCover=${not hasCover and theme.config.post.default_cover == true},
+                 indexUrl=${showModified} ? @{${post.status.permalink}(from='update')} : @{${post.status.permalink}},
+                 articleUrl=${caller == 'index'} ? ${indexUrl} : @{${post.status.permalink}(from=${caller},source=${_resourceReference.name})}"
+        th:classappend="${hasCover or useDefaultCover} ? 'has-cover'"
         th:data-article-key="${post.status.permalink}"
         th:style="'--delay: ' + ${iterStat.index * 0.05} + 's'"
       >
-        <a th:href="${post.status.permalink + linkSuffix}">
+        <a th:href="${articleUrl}">
           <img
-            th:if="${not #strings.isEmpty(post.spec.cover)}"
+            th:if="${hasCover}"
             th:src="${post.spec.cover}"
             th:srcset="|${thumbnail.gen(post.spec.cover, 's')} 400w, ${thumbnail.gen(post.spec.cover, 'm')} 800w|"
             sizes="(max-width: 528px) 400px, 800px"
@@ -23,22 +27,14 @@
             loading="lazy"
             th:alt="${post.spec.title}"
           />
-          <!-- DEBUG: default_cover=[[${theme.config.post.default_cover}]], cover=[[${post.spec.cover}]], isEmpty=[[${#strings.isEmpty(post.spec.cover)}]] -->
-          <div
-            th:if="${#strings.isEmpty(post.spec.cover) and theme.config.post.default_cover}"
-            class="article-cover default-cover"
-          >
+          <div th:if="${useDefaultCover}" class="article-cover default-cover">
             <span class="default-cover-title" th:text="${post.spec.title}"></span>
           </div>
         </a>
 
         <div class="article-body">
           <h2 class="article-title text-creative">
-            <a
-              th:href="${post.status.permalink + linkSuffix}"
-              th:text="${post.spec.title}"
-              th:title="${post.spec.title}"
-            ></a>
+            <a th:href="${articleUrl}" th:text="${post.spec.title}" th:title="${post.spec.title}"></a>
             <th:block th:if="${post.spec.pinned}" th:insert="~{modules/common/pinned-icon :: pinned-icon}" />
           </h2>
 
@@ -83,15 +79,7 @@
     </th:block>
   </menu>
 
-  <!-- 根据调用者选择不同的分页组件 -->
-  <th:block th:if="${caller == 'category'}">
-    <th:block th:replace="~{modules/pagination :: pagination(data=${posts})}" />
-  </th:block>
-  <th:block th:if="${caller == 'tag'}">
-    <th:block th:replace="~{modules/pagination :: pagination(data=${posts})}" />
-  </th:block>
-  <th:block th:if="${caller == 'index'}">
-    <!-- 首页统一走表达式分页：默认模式 pageQuery 为空串，最近更新模式携带 ?sort=update -->
-    <th:block th:replace="~{modules/pagination :: pagination(data=${posts}, pageQuery=${sortQuery ?: ''})}" />
-  </th:block>
+  <th:block
+    th:replace="~{modules/pagination :: pagination(data=${posts}, pageQuery=${showModified ? '?sort=update' : null})}"
+  />
 </div>

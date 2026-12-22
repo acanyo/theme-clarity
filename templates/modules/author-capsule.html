@@ -1,7 +1,7 @@
 <th:block
   th:fragment="capsule(author, inList)"
   th:if="${author != null and author.displayName != null}"
-  th:with="hipEnabled=${theme.config.plugins?.interaction_plus?.enable != false and pluginFinder.available('interaction-plus') and author.name != null and (inList != true or theme.config.plugins?.interaction_plus?.enable_list == true)}"
+  th:with="hipEnabled=${theme.config.plugins?.interaction_plus?.enable != false and pluginFinder.available('interaction-plus') and author.name != null and author.name != 'ghost' and (inList != true or theme.config.plugins?.interaction_plus?.enable_list == true)}"
 >
   <!-- 总开关开、插件在场：组件自己画头像 + 框，点头像出卡；scene 按文档推荐词表区分列表 / 正文 -->
   <span th:if="${hipEnabled}" class="author-capsule" style="--hip-avatar-size: 1.25rem">

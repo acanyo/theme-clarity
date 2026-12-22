@@ -1,7 +1,4 @@
-<th:block
-  th:fragment="layout(title, posts, thumbnail, icon, cover, description, postCount, caller)"
-  th:with="from=${from ?: ''}"
->
+<th:block th:fragment="layout(title, posts, thumbnail, icon, cover, description, postCount, caller)">
   <div class="archive-page">
     <header class="archive-page-header card">
       <div class="archive-page-info">
@@ -27,6 +24,6 @@
       />
     </header>
 
-    <th:block th:replace="~{modules/post-list :: list(posts=${posts}, caller=${caller}, from=${from})}" />
+    <th:block th:replace="~{modules/post-list :: list(posts=${posts}, caller=${caller})}" />
   </div>
 </th:block>

@@ -11,12 +11,12 @@ function navigateWithSwup(url: string) {
   }
 }
 
-function buildPageUrl(targetPage: number): string {
+function buildPageUrl(targetPage: number, wrapper?: Element): string {
   const path = window.location.pathname;
   const search = window.location.search;
   const params = new URLSearchParams(search);
 
-  if (params.has("page")) {
+  if (wrapper?.getAttribute("data-query-pagination") === "true" || params.has("page")) {
     if (targetPage <= 1) {
       params.delete("page");
     } else {
@@ -92,7 +92,7 @@ window.goToPageNumber = function (button: HTMLElement) {
     return;
   }
 
-  navigateWithSwup(buildPageUrl(targetPage));
+  navigateWithSwup(buildPageUrl(targetPage, pagination));
 };
 
 function initKeyboardNavigation() {
@@ -122,6 +122,16 @@ function initKeyboardNavigation() {
 
     const paginationWrapper = document.querySelector(".pagination-wrapper") || document.querySelector(".surround-post");
     if (!paginationWrapper) return;
+
+    if (paginationWrapper.getAttribute("data-query-pagination") === "true") {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const targetPage = Number(paginationWrapper.getAttribute("data-current-page")) + (e.key === "ArrowLeft" ? -1 : 1);
+      if (targetPage >= 1 && targetPage <= Number(paginationWrapper.getAttribute("data-total-pages"))) {
+        e.preventDefault();
+        navigateWithSwup(buildPageUrl(targetPage, paginationWrapper));
+      }
+      return;
+    }
 
     const prevUrl = paginationWrapper.getAttribute("data-prev-url");
     const nextUrl = paginationWrapper.getAttribute("data-next-url");
@@ -184,7 +194,7 @@ function initPaginationJump() {
       return;
     }
 
-    navigateWithSwup(buildPageUrl(targetPage));
+    navigateWithSwup(buildPageUrl(targetPage, paginationWrapper));
   });
 
   document.addEventListener("keydown", (e: KeyboardEvent) => {

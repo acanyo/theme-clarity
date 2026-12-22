@@ -4,40 +4,7 @@
   th:replace="~{modules/layout :: html(content = ~{::content}, showAside = true, pageTitle = null, head = ~{::head})}"
 >
   <th:block th:fragment="content">
-    <div class="clarity-header mobile-only">
-      <div th:if="${theme.config.header.emoji_tail}" class="emoji-tail">
-        <span
-          th:each="emoji,iterStat : ${#strings.arraySplit(theme.config.header.emoji_tail, ',')}"
-          class="split-char"
-          th:style="'--delay: ' + ${iterStat.index * 0.6 - 3} + 's'"
-          th:text="${emoji}"
-        >
-        </span>
-      </div>
-
-      <a href="/">
-        <img
-          th:if="${theme.config.header.logo}"
-          th:src="${theme.config.header.logo}"
-          class="clarity-logo"
-          th:classappend="${theme.config.header.show_title} ? 'circle' : ''"
-          th:alt="${site.title}"
-        />
-      </a>
-
-      <div th:if="${theme.config.header.show_title}" class="clarity-text">
-        <div class="header-title">
-          <span
-            th:each="char,iterStat : ${#strings.arraySplit(site.title, '')}"
-            class="split-char"
-            th:style="'--delay: ' + ${(iterStat.index + 1) * 0.1} + 's'"
-            th:text="${char}"
-          >
-          </span>
-        </div>
-        <div class="header-subtitle" th:text="${theme.config.header.subtitle}"></div>
-      </div>
-    </div>
+    <th:block th:replace="~{modules/header :: header(true, ${theme.config.header.subtitle})}" />
 
     <!-- 首页顶部小组件 -->
     <th:block th:replace="~{modules/home :: home}" />
@@ -45,17 +12,11 @@
     <!-- 文章列表：支持 ?sort=update 切换「最近更新」排序（按最后修改时间，走索引查询） -->
     <th:block
       th:with="
-        currentSort=${#lists.isEmpty(param.sort) ? 'latest' : param.sort[0]},
-        isUpdate=${currentSort == 'update'},
-        sortQuery=${isUpdate ? '?sort=update' : ''},
-        routePosts=${posts},
-        updatePosts=${postFinder.list({page: routePosts.page, size: routePosts.size, sort: {'status.lastModifyTime,desc'}})},
-        posts=${isUpdate ? updatePosts : routePosts}
+        isUpdate=${not #lists.isEmpty(param.sort) and param.sort[0] == 'update'},
+        listedPosts=${isUpdate ? postFinder.list({page: posts.page, size: posts.size, sort: {'status.lastModifyTime,desc'}}) : posts}
       "
     >
-      <th:block
-        th:replace="~{modules/post-list :: list(posts=${posts}, caller='index', showModified=${isUpdate}, from=${isUpdate ? 'update' : ''})}"
-      />
+      <th:block th:replace="~{modules/post-list :: list(posts=${listedPosts}, caller='index')}" />
     </th:block>
   </th:block>
 </html>

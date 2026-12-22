@@ -1,4 +1,4 @@
-<div th:fragment="header" class="clarity-header">
+<div th:fragment="header(mobile, subtitle)" class="clarity-header" th:classappend="${mobile} ? 'mobile-only'">
   <div th:if="${theme.config.header.emoji_tail}" class="emoji-tail">
     <span
       th:each="emoji,iterStat : ${#strings.arraySplit(theme.config.header.emoji_tail, ',')}"
@@ -9,15 +9,27 @@
     </span>
   </div>
 
-  <a href="/">
-    <img
-      th:if="${not #strings.isEmpty(theme.config.header.logo)}"
-      th:src="${theme.config.header.logo}"
-      class="clarity-logo"
-      th:classappend="${theme.config.header.show_title} ? 'circle' : ''"
-      th:alt="${site.title}"
-    />
-  </a>
+  <th:block
+    th:with="lightLogo=${theme.config.header.logo ?: site.logo},
+             siteDarkLogo=${#halo.matchVersion('>=2.28.1') ? site.darkLogo : null},
+             darkLogo=${theme.config.header.dark_logo ?: (not #strings.isEmpty(siteDarkLogo) and siteDarkLogo != site.logo ? siteDarkLogo : lightLogo)}"
+  >
+    <a th:if="${not #strings.isEmpty(lightLogo) or not #strings.isEmpty(darkLogo)}" href="/">
+      <img
+        th:src="${lightLogo ?: darkLogo}"
+        class="clarity-logo"
+        th:classappend="${theme.config.header.show_title} ? 'circle' : ''"
+        th:alt="${site.title}"
+      />
+      <img
+        th:if="${not #strings.isEmpty(lightLogo) and not #strings.isEmpty(darkLogo) and darkLogo != lightLogo}"
+        th:src="${darkLogo}"
+        class="clarity-logo dark-logo"
+        th:classappend="${theme.config.header.show_title} ? 'circle' : ''"
+        th:alt="${site.title}"
+      />
+    </a>
+  </th:block>
 
   <div th:if="${theme.config.header.show_title}" class="clarity-text">
     <div class="header-title">
@@ -29,6 +41,6 @@
       >
       </span>
     </div>
-    <div class="header-subtitle" th:text="${theme.config.header.subtitle}"></div>
+    <div class="header-subtitle" th:text="${subtitle}"></div>
   </div>
 </div>

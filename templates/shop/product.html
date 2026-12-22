@@ -13,7 +13,7 @@
       <div th:unless="${#lists.isEmpty(product.images)}" class="shop-product-gallery">
         <swiper-container class="product-gallery-swiper" thumbs-swiper=".product-gallery-nav-swiper" navigation="true">
           <swiper-slide th:each="image : ${product.images}">
-            <img th:src="${image}" th:data-src="${image}" alt="Product Image" data-zoomable />
+            <img th:src="${image}" th:data-src="${image}" th:alt="${product.title}" data-zoomable />
           </swiper-slide>
         </swiper-container>
         <swiper-container
@@ -24,12 +24,21 @@
           watch-slides-progress="true"
         >
           <swiper-slide th:each="image : ${product.images}">
-            <img th:src="${image}" sizes="100px" alt="Product Image" />
+            <img th:src="${image}" sizes="100px" th:alt="${product.title}" />
           </swiper-slide>
         </swiper-container>
       </div>
 
       <div class="shop-product-info">
+        <h1 class="shop-product-info__title" th:text="${product.title}"></h1>
+        <div class="shop-tags" th:if="${not #lists.isEmpty(product.tags)}">
+          <a
+            class="shop-tag"
+            th:each="tag : ${product.tags}"
+            th:href="@{/shop/products(tag=${tag.slug})}"
+            th:text="${tag.name}"
+          ></a>
+        </div>
         <p class="shop-product-info__desc" th:text="${product.description}"></p>
         <shop-buy-box th:id="${product.id}" th:csrfToken="${_csrf.token}"></shop-buy-box>
       </div>
@@ -53,7 +62,10 @@
       </table>
     </div>
 
-    <!-- TODO: 此处仅由基础的评论功能，其它功能等待后续官方的支持。 -->
+    <section class="shop-related" th:if="${not #lists.isEmpty(relatedProducts)}">
+      <h2 class="shop-product-content__heading">相关商品</h2>
+      <th:block th:replace="~{shop/modules/product-card :: productList(${relatedProducts})}" />
+    </section>
     <th:block
       th:replace="~{modules/common/comment :: comment(title='评论区', haloComment=${ {group: 'shop.halo.run', kind: 'shop', name: product.id} })}"
     ></th:block>

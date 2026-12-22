@@ -15,6 +15,7 @@ const META_SELECTORS = [
   'meta[property^="og:description"]',
   'meta[property^="og:url"]',
   'meta[property^="og:image"]',
+  'meta[property="profile:username"]',
   'meta[property^="article:published_time"]',
   'meta[property^="article:modified_time"]',
   'meta[property^="article:author"]',
@@ -26,11 +27,6 @@ const META_SELECTORS = [
   'meta[name^="twitter:description"]',
   'meta[name^="twitter:image"]',
   'meta[name^="twitter:creator"]',
-  // 站点验证标签
-  'meta[name="baidu-site-verification"]',
-  'meta[name="google-site-verification"]',
-  'meta[name="msvalidate.01"]',
-  // Canonical link
   'link[rel="canonical"]',
 ];
 
@@ -54,25 +50,17 @@ export const preloadConditionalStyles = async (responseText: string): Promise<vo
   const newDoc = parser.parseFromString(responseText, "text/html");
 
   const newStyles = newDoc.querySelectorAll(CONDITIONAL_STYLE_SELECTOR);
+  const loadedStyles = new Set(Array.from(document.querySelectorAll(CONDITIONAL_STYLE_SELECTOR), getResourceKey));
   const loadPromises: Promise<void>[] = [];
 
   newStyles.forEach((el) => {
     const key = getResourceKey(el);
-    if (!key) return;
+    if (!key || loadedStyles.has(key)) return;
+    loadedStyles.add(key);
 
-    const existingSelector = `[data-swup-conditional="${key}"]`;
-    if (document.querySelector(existingSelector)) {
-      return;
-    }
-
-    const href = el.getAttribute("href");
-    if (!href) return;
-
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.setAttribute("data-swup-conditional", key);
+    if (!el.getAttribute("href")) return;
+    const link = el.cloneNode(true) as HTMLLinkElement;
     link.setAttribute("data-swup-preload", "true");
-    link.href = href;
 
     const loadPromise = new Promise<void>((resolve) => {
       link.onload = () => resolve();
@@ -94,7 +82,6 @@ export const preloadConditionalStyles = async (responseText: string): Promise<vo
  * - description, keywords, author, generator
  * - Open Graph 标签 (og:site_name, og:locale, og:type, og:title, og:description, og:url, og:image, article:*)
  * - Twitter Card 标签 (twitter:card, twitter:title, twitter:description, twitter:image, twitter:creator)
- * - 站点验证标签 (baidu-site-verification, google-site-verification, msvalidate.01)
  * - canonical link
  * - JSON-LD 结构化数据脚本
  * - 条件资源 (带 data-swup-conditional 属性的样式和脚本)
@@ -107,52 +94,17 @@ export const updateMetaTags = (html?: string) => {
   const parser = new DOMParser();
   const newDoc = parser.parseFromString(html, "text/html");
 
-  // 收集新页面中所有需要更新的 meta 键
-  const newPageMetaKeys = new Set<string>();
+  if (newDoc.documentElement.lang) document.documentElement.lang = newDoc.documentElement.lang;
+
+  // Halo 只在有内容时输出摘要等字段。切页时清理旧值，保留全站验证标签和条件资源。
+  const seen = new Set<string>();
   META_SELECTORS.forEach((selector) => {
+    document.querySelectorAll(selector).forEach((el) => el.remove());
     newDoc.querySelectorAll(selector).forEach((el) => {
-      newPageMetaKeys.add(getMetaKey(el));
-    });
-  });
-
-  // 删除当前页面中与新页面冲突的 meta 标签（包括初次加载的）
-  // 保留：1. 带 data-swup 标记的（会被下面的逻辑处理）
-  //       2. 与新页面不冲突的（用户自定义静态 meta）
-  META_SELECTORS.forEach((selector) => {
-    document.querySelectorAll(selector).forEach((el) => {
-      // 如果当前元素有 data-swup 标记，跳过（由后面的统一删除处理）
-      if (el.hasAttribute("data-swup")) return;
-
-      // 如果当前元素与新页面的 meta 冲突，则删除
       const key = getMetaKey(el);
-      if (newPageMetaKeys.has(key)) {
-        el.remove();
-      }
-    });
-  });
-
-  // 删除之前由 Swup 插入的 meta 标签
-  document.querySelectorAll('[data-swup="true"]').forEach((el) => el.remove());
-
-  // 使用 Map 去重，确保每个标签只添加一次
-  const seenTags = new Map<string, Element>();
-
-  META_SELECTORS.forEach((selector) => {
-    const newElements = newDoc.querySelectorAll(selector);
-
-    newElements.forEach((el) => {
-      // 生成唯一键用于去重
-      const key = getMetaKey(el);
-
-      // 如果已经存在相同的标签，跳过
-      if (seenTags.has(key)) return;
-
-      seenTags.set(key, el);
-
-      // 添加新标签到 head，并标记为 Swup 插入
-      const clonedEl = el.cloneNode(true) as Element;
-      clonedEl.setAttribute("data-swup", "true");
-      document.head.appendChild(clonedEl);
+      if (seen.has(key)) return;
+      seen.add(key);
+      document.head.appendChild(el.cloneNode(true));
     });
   });
 
@@ -174,14 +126,12 @@ export const updateMetaTags = (html?: string) => {
  * @param newDoc - 新页面的对象
  */
 const updateConditionalResources = (newDoc: Document) => {
-  const newPageResourceKeys = new Set<string>();
   const newPageResources = new Map<string, Element>();
 
   CONDITIONAL_RESOURCE_SELECTORS.forEach((selector) => {
     newDoc.querySelectorAll(selector).forEach((el) => {
       const key = getResourceKey(el);
       if (key) {
-        newPageResourceKeys.add(key);
         newPageResources.set(key, el);
       }
     });
@@ -190,7 +140,10 @@ const updateConditionalResources = (newDoc: Document) => {
   CONDITIONAL_RESOURCE_SELECTORS.forEach((selector) => {
     document.querySelectorAll(selector).forEach((el) => {
       const key = getResourceKey(el);
-      if (key && !newPageResourceKeys.has(key) && !el.hasAttribute("data-swup-preload")) {
+      if (key && newPageResources.has(key)) {
+        el.removeAttribute("data-swup-preload");
+        newPageResources.delete(key);
+      } else if (key && !el.hasAttribute("data-swup-preload")) {
         if (el.tagName.toLowerCase() === "script") {
           cleanupScriptResource(el);
         }
@@ -199,20 +152,8 @@ const updateConditionalResources = (newDoc: Document) => {
     });
   });
 
-  newPageResources.forEach((el, key) => {
-    const existingEl = document.querySelector(`[data-swup-conditional="${key}"]`);
-
-    if (existingEl) {
-      if (existingEl.hasAttribute("data-swup-preload")) {
-        existingEl.removeAttribute("data-swup-preload");
-        existingEl.setAttribute("data-swup", "true");
-      }
-      return;
-    }
-
-    // 克隆并添加资源
+  newPageResources.forEach((el) => {
     const clonedEl = el.cloneNode(true) as Element;
-    clonedEl.setAttribute("data-swup", "true");
 
     // 对于脚本，需要重新创建以确保执行
     if (clonedEl.tagName.toLowerCase() === "script") {

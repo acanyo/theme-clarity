@@ -81,7 +81,14 @@ spec:
                     style: "margin-left: 4px; opacity: 0.7;"
         - $formkit: attachment
           name: logo
-          label: Logo
+          label: 浅色 Logo
+          help: 留空使用站点 Logo
+          accepts:
+            - "image/*"
+        - $formkit: attachment
+          name: dark_logo
+          label: 深色 Logo
+          help: 留空时沿用浅色 Logo。Halo 2.28.1 起优先使用站点单独设置的深色 Logo。
           accepts:
             - "image/*"
         - $formkit: switch
@@ -341,6 +348,7 @@ spec:
               value: true
               help: 开往是一个友链接力项目
             - $formkit: array
+              itemFormMode: accordion
               name: links
               label: 自定义探索链接
               value: []
@@ -376,6 +384,7 @@ spec:
               value: 链接
               validation: required
             - $formkit: array
+              itemFormMode: accordion
               name: items
               label: 链接列表
               value: []
@@ -406,6 +415,7 @@ spec:
           help: 配置侧边栏底部的社交图标
           children:
             - $formkit: array
+              itemFormMode: accordion
               name: items
               label: 社交图标
               value: []
@@ -608,6 +618,7 @@ spec:
           help: 拖拽调整顺序，越靠前优先级越高
           children:
             - $formkit: array
+              itemFormMode: accordion
               name: index
               label: 首页侧边栏
               itemLabels:
@@ -888,6 +899,7 @@ spec:
               max: 20
               help: 前端最多显示的轮播项数量，超出部分不会渲染
             - $formkit: array
+              itemFormMode: accordion
               name: items
               label: 轮播项
               value: []
@@ -922,6 +934,7 @@ spec:
           help: 拖拽调整顺序，越靠前优先级越高
           children:
             - $formkit: array
+              itemFormMode: accordion
               name: widgets
               label: 小组件配置
               value: []
@@ -991,7 +1004,6 @@ spec:
           id: random_post
           key: random_post
           label: 随机文章配置
-          help: halo 版本需要 >= 2.24.1 才支持（文章数量大于1时是随机的连续文章，完全随机需要等待后续支持）
           children:
             - $formkit: text
               name: title
@@ -1008,9 +1020,9 @@ spec:
         - $formkit: radio
           name: cursor
           id: cursor
-          label: 上下页排序
+          label: 文章上下篇排序
           value: true
-          help: 倒序：从旧到新；正序：从新到旧。
+          help: 从首页按最近更新进入文章时按更新时间翻篇，从分类、标签或作者归档进入时沿用来源范围。倒序从旧到新，正序从新到旧。
           options:
             - value: true
               label: 倒序
@@ -1479,6 +1491,11 @@ spec:
     - group: custom
       label: 自定义
       formSchema:
+        - $formkit: switch
+          name: enable_page_meta
+          label: 输出规范网址和社交分享标签
+          value: true
+          help: 由 SEO 插件提供 canonical、Open Graph 和 Twitter Card 时可关闭，避免重复输出。
         - $formkit: text
           name: keywords_title
           label: 关键词区标题
@@ -1503,6 +1520,7 @@ spec:
           value: true
           help: 开启后图片将显示 alt 文本
         - $formkit: array
+          itemFormMode: accordion
           if: "$get(img_alt).value === true"
           name: caption_blacklist
           id: caption_blacklist
@@ -1601,6 +1619,7 @@ spec:
           min: 1000
           max: 60000
         - $formkit: array
+          itemFormMode: accordion
           name: preconnect_urls
           id: preconnect_urls
           key: preconnect_urls

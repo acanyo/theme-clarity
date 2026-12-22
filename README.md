@@ -4,9 +4,9 @@
 
 一款注重阅读体验的三栏博客主题，用清晰的设计让阅读回归本真。
 
-[![Halo](https://img.shields.io/badge/Halo-2.21+-blue?style=flat-square)](https://halo.run)
+[![Halo](https://img.shields.io/badge/Halo-2.28.0+-blue?style=flat-square)](https://halo.run)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0.0-orange?style=flat-square)](./theme.yaml)
+[![Version](https://img.shields.io/badge/Version-1.8.0-orange?style=flat-square)](./theme.yaml)
 
 [🌐 预览站点](https://www.xhhao.com)
 
@@ -31,6 +31,14 @@
 
 ## 🚀 安装
 
+从 Clarity 1.8.0 起，最低要求为 **Halo 2.28.0**。请先升级 Halo，再安装主题。商城功能需要 Halo 商城版。
+
+- 侧边栏与移动端共用 Logo。Halo 2.28.0 可在主题设置中指定深色 Logo，留空沿用浅色 Logo。Halo 2.28.1 起也会自动读取站点单独设置的深色 Logo。
+- 首页可按最新发布或最近更新排序。文章上下篇会沿用首页的排序方式，或在进入文章时所在的分类、标签或作者范围内翻篇。
+- 在独立页面的自定义模板中选择「评论墙」可展示全站公开的 Halo 原生评论。选择「朋友圈」可展示友链动态及概览统计，需要链接插件 2.2.0 或以上版本。
+- 页面语言跟随 Halo 的当前语言。内容翻译由站点的本地化插件提供，主题内置文案仍以中文为主。
+- 商城支持按多个标签筛选商品，在详情页展示相关商品。结算、支付及订单详情使用 Halo 商城的组件或内置模板。
+
 ### 方式一：应用市场安装（推荐）
 
 在 Halo 后台的「主题」页面，点击「安装主题」，选择「应用市场」，搜索 `Clarity` 并安装。
@@ -49,6 +57,7 @@
 - **技术信息** - 构建平台、图片存储、许可协议等
 - **天气预报** - 集成心知天气 API，自动定位
 - **微语** - 展示最新的瞬间动态
+- **一言** - 展示随机句子，需安装「轻言」插件
 - **社区群组** - QQ 群等社交卡片
 - **云计算支持** - 赞助商展示
 - **自定义** - 支持任意 HTML 内容

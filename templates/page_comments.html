@@ -15,11 +15,11 @@
       permalink=${#strings.isEmpty(singlePage.status?.permalink) ? '/' : singlePage.status.permalink},
       rawPage=${#lists.isEmpty(param.page) or !param.page[0].matches('[0-9]+') or #strings.length(param.page[0]) gt 9 ? 1 : #conversions.convert(param.page[0], 'java.lang.Integer')},
       pageNo=${rawPage lt 1 ? 1 : rawPage},
-      commentsWall=${commentFinder.list(null, pageNo, pageSize)},
+      commentsWall=${commentFinder.list({page: pageNo, size: pageSize, sort: {'spec.creationTime,desc'}})},
       avatarMirrorRaw=${theme.config?.comment?.avatar_mirror == 'custom' ? theme.config?.comment?.avatar_mirror_custom : theme.config?.comment?.avatar_mirror},
       avatarMirror=${#strings.isEmpty(avatarMirrorRaw) ? 'https://cravatar.cn/avatar' : (#strings.endsWith(avatarMirrorRaw, '/') ? #strings.substring(avatarMirrorRaw, 0, #strings.length(avatarMirrorRaw) - 1) : avatarMirrorRaw)}"
   >
-    <!--/* 评论墙：全站公开评论列表，数据来自 commentFinder.list(null, pageNo, pageSize) */-->
+    <!--/* 评论墙按创建时间倒序展示全站公开评论 */-->
     <div class="comments-wall" th:attr="data-comment-config=@{/apis/api.commentwidget.halo.run/v1alpha1/config}">
       <div class="page-header">
         <div class="page-title">
@@ -52,7 +52,7 @@
           <li
             class="comments-wall__item"
             th:each="comment : ${commentsWall.items}"
-            th:with="emailHash=${comment.spec.owner?.annotations['email-hash']},
+            th:with="emailHash=${comment.spec.owner?.annotations?.get('email-hash')},
               authorName=${!#strings.isEmpty(comment.owner?.displayName) ? comment.owner.displayName : (!#strings.isEmpty(comment.spec.owner?.displayName) ? comment.spec.owner.displayName : '匿名')},
               website=${comment.spec.owner != null and comment.spec.owner.annotations != null ? comment.spec.owner.annotations['website'] : null},
               hasWebsite=${website != null and (#strings.startsWith(website, 'http://') or #strings.startsWith(website, 'https://'))},
@@ -193,7 +193,7 @@
             <!--/* 回复：仅取前 replySize 条，更多引导到评论详情 */-->
             <th:block
               th:if="${replyCount gt 0}"
-              th:with="repliesPage=${commentFinder.listReply(comment.metadata.name, 1, replySize)},
+              th:with="repliesPage=${commentFinder.listReply(comment.metadata.name, {page: 1, size: replySize, sort: {'spec.creationTime,desc'}})},
                 repliesTotal=${repliesPage.total},
                 parentAuthorName=${authorName}"
             >
@@ -201,7 +201,7 @@
                 <li
                   class="comments-wall__reply"
                   th:each="reply : ${repliesPage.items}"
-                  th:with="emailHash=${reply.spec.owner?.annotations['email-hash']},
+                  th:with="emailHash=${reply.spec.owner?.annotations?.get('email-hash')},
                     authorName=${!#strings.isEmpty(reply.owner?.displayName) ? reply.owner.displayName : (!#strings.isEmpty(reply.spec.owner?.displayName) ? reply.spec.owner.displayName : '匿名')},
                     website=${reply.spec.owner != null and reply.spec.owner.annotations != null ? reply.spec.owner.annotations['website'] : null},
                     hasWebsite=${website != null and (#strings.startsWith(website, 'http://') or #strings.startsWith(website, 'https://'))},

@@ -1,7 +1,13 @@
-<div th:fragment="post-card(post)" class="article-card card" th:data-article-key="${post.status.permalink}">
+<div
+  th:fragment="post-card(post)"
+  class="article-card card"
+  th:with="hasCover=${not #strings.isEmpty(post.spec.cover)}"
+  th:classappend="${hasCover} ? 'has-cover'"
+  th:data-article-key="${post.status.permalink}"
+>
   <a th:href="${post.status.permalink}">
     <img
-      th:if="${not #strings.isEmpty(post.spec.cover)}"
+      th:if="${hasCover}"
       th:src="${post.spec.cover}"
       th:srcset="|${thumbnail.gen(post.spec.cover, 's')} 400w, ${thumbnail.gen(post.spec.cover, 'm')} 800w|"
       sizes="(max-width: 528px) 400px, 800px"

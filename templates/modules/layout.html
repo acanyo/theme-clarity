@@ -1,6 +1,6 @@
 <!doctype html>
 <html
-  lang="zh-CN"
+  th:lang="${site.language}"
   th:fragment="html (content, showAside, pageTitle, head)"
   th:data-page-transition="${theme.config.style.page_transition ?: 'fade-scale'}"
   th:data-nav-active="${theme.config.style.nav_active_indicator != false}"
@@ -86,9 +86,6 @@
       window.themeConfig.style.theme_mode = /*[[${theme.config.style.theme_mode}]]*/ "light";
       window.themeConfig.header = window.themeConfig.header || {};
       window.themeConfig.header.menu_mouse_hover = /*[[${theme.config.header.menu_mouse_hover}]]*/ false;
-      // Halo 2.27.0 起 Console 自助接口废弃，改用 UC API (/apis/uc.api.halo.run/v1alpha1/users/-)
-      window.themeConfig.halo = window.themeConfig.halo || {};
-      window.themeConfig.halo.useUcApi = /*[[${#halo.matchVersion('>=2.27.0')}]]*/ false;
     </script>
     <script>
       (function () {

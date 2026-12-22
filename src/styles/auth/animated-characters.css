@@ -653,6 +653,11 @@
 }
 
 @media (max-width: 760px) {
+  .halo-form .form-item input,
+  .halo-form .form-item select {
+    font-size: 16px;
+  }
+
   .halo-form .form-item-group {
     flex-direction: column;
     gap: 0.86rem;

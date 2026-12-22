@@ -1,9 +1,10 @@
-<script>
+<script th:data-src="|/shop-dist/main.iife.js?v=${site.version}|">
   (function () {
-    if (!customElements.get("shop-buy-box")) {
-      var script = document.createElement("script");
-      script.src = "/shop-dist/main.iife.js?v=[[${site.version}]]";
-      document.head.appendChild(script);
-    }
+    if (customElements.get("shop-buy-box") || document.querySelector("script[data-shop-runtime]")) return;
+    const script = document.createElement("script");
+    script.dataset.shopRuntime = "";
+    script.src = document.currentScript.dataset.src;
+    script.addEventListener("error", () => script.remove());
+    document.head.appendChild(script);
   })();
 </script>
